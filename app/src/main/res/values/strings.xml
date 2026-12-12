@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Garaj 911</string>
     <string name="widget_name">Garaj 911 kontrol</string>
-    <string name="widget_desc">Arabanı ana ekranda çalıştır: motor, egzoz dumanı, farlar, dörtlüler ve kapılar.</string>
-    <string name="widget_empty">Uygulamayı aç, Ayarlar → Widget → “Widget’ı güncelle”ye dokun.</string>
+    <string name="widget_desc">Arabanı ana ekranda döndür, yakınlaştır, farları ve dörtlüleri yak.</string>
+    <string name="widget_empty">Araba hazırlanıyor. Uygulamayı bir kez aç.</string>
     <string name="widget_updated">Widget güncellendi (%1$d kare)</string>
     <string name="pick_model">3D model seç (.glb)</string>
     <string name="car">Araba</string>
@@ -12,6 +12,11 @@
     <string name="hazards">Dörtlüler</string>
     <string name="doors">Kapılar</string>
     <string name="widget_mini_name">Garaj 911 mini</string>
-    <string name="widget_mini_desc">Sadece araba: ana ekranda 2x1 alana, kilit ekranında saatin altına sığar. Dokununca motor ve farlar.</string>
-    <string name="widget_empty_short">Uygulamada Widget\'ı güncelle</string>
+    <string name="widget_mini_desc">Sadece araba, arka plansız. Sol ya da sağ yarısına dokununca araba döner. İstediğin boyuta getirebilirsin.</string>
+    <string name="widget_empty_short">Uygulamayı bir kez aç</string>
+    <string name="rotate_left">Sola döndür</string>
+    <string name="rotate_right">Sağa döndür</string>
+    <string name="zoom">Yakınlaştır</string>
+    <string name="wallpaper_name">Garaj 911 kilit ekranı</string>
+    <string name="wallpaper_desc">Araban kilit ekranında, saatin altında yavaşça döner.</string>
 </resources>

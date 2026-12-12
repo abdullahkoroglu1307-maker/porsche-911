@@ -2,6 +2,8 @@ package com.garaj.widget
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.WallpaperManager
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -15,7 +17,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
-import java.io.File
 
 /** 3D uygulamayı (assets/www/index.html) tam ekran WebView içinde açar. */
 class MainActivity : Activity() {
@@ -83,20 +84,35 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); web.onResume() }
     override fun onDestroy() { web.destroy(); super.onDestroy() }
 
-    /** Sayfadaki "Widget'ı güncelle" düğmesi bu köprüyü çağırır. */
+    /** Sayfa ile Android arasındaki köprü: widget / kilit ekranı karelerini kaydeder. */
     inner class Bridge {
+        private val nameRx = Regex("(a[0-9]{2}_(o|l|h|lh))|(w[0-9]{2})")
+
         @JavascriptInterface
         fun saveFrame(name: String, base64: String) {
-            if (!name.matches(Regex("[0-9]{4}_[0-9]"))) return
-            val dir = File(filesDir, "widget").apply { mkdirs() }
-            File(dir, "$name.webp").writeBytes(Base64.decode(base64, Base64.DEFAULT))
+            if (!name.matches(nameRx)) return
+            FrameStore.write(applicationContext, name, Base64.decode(base64, Base64.DEFAULT))
         }
 
         @JavascriptInterface
-        fun framesDone(count: Int) {
+        fun framesDone(count: Int, sig: String, n: Int, wn: Int, name: String) {
+            FrameStore.saveMeta(applicationContext, sig, n, wn, name)
             CarWidgetProvider.refreshAll(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun frameSig(): String = FrameStore.sig(applicationContext)
+
+        @JavascriptInterface
+        fun setWallpaper() {
             runOnUiThread {
-                Toast.makeText(this@MainActivity, getString(R.string.widget_updated, count), Toast.LENGTH_SHORT).show()
+                val live = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, ComponentName(this@MainActivity, CarWallpaperService::class.java))
+                try { startActivity(live) } catch (e: Exception) {
+                    try { startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) } catch (e2: Exception) {
+                        Toast.makeText(this@MainActivity, getString(R.string.wallpaper_name), Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
     }

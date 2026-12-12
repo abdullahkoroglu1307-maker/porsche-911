@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Mini widget: arka plansız, sadece araba. Sol / sağ yarıya dokununca araba döner. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/carArea"
     android:layout_width="match_parent"
@@ -8,7 +9,6 @@
         android:id="@+id/still"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:adjustViewBounds="true"
         android:contentDescription="@string/car"
         android:scaleType="fitCenter" />
 
@@ -17,12 +17,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:autoStart="true"
-        android:flipInterval="420"
+        android:flipInterval="520"
         android:visibility="gone">
         <ImageView android:id="@+id/f0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
         <ImageView android:id="@+id/f1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
-        <ImageView android:id="@+id/f2" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
-        <ImageView android:id="@+id/f3" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
     </ViewFlipper>
 
     <TextView
@@ -34,4 +32,12 @@
         android:textColor="#DDFFFFFF"
         android:textSize="12sp"
         android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+        <FrameLayout android:id="@+id/tapL" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="@string/rotate_left" />
+        <FrameLayout android:id="@+id/tapR" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="@string/rotate_right" />
+    </LinearLayout>
 </FrameLayout>

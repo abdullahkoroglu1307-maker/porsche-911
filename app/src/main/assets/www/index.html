@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Garaj 911</title>
 <meta name="claude:search" content="Garaj 911: gerçek zamanlı 3D bir spor araba stüdyosu ve widget uygulaması. Aracı döndürüp kapılarını açabilir, farlarını ve dörtlülerini yakabilir, motoru sesli çalıştırıp egzoz dumanını izleyebilirsin. Porsche 911 kuşakları ve fabrika renklerinden oluşan bir katalog, boya yüzeyleri, jant, kaliper ve ortam ışığı ayarları içerir. Android widget'ı ve Windows canlı duvar kâğıdı için de kullanılır.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+
 <style>
 :root{color-scheme:dark;--bg:#0b0c0e;--ink:#eef0f3;--mut:#9aa1aa;--line:rgba(255,255,255,.09);--glass:rgba(17,18,21,.74);--acc:#c4161c;--pw:392px}
 *{box-sizing:border-box;min-width:0}
@@ -160,8 +160,9 @@ html[data-dock=off] #dock{display:none}
 <input type="file" id="fileIn" accept=".glb,.gltf,model/gltf-binary" hidden>
 <div id="boot"><div><h2>GARAJ 911</h2><p>Garaj ışıkları yanıyor…</p><i></i></div></div>
 
+<script>window.GARAJ_THREE_URL="./lib/three/";</script>
 <script>window.GARAJ_BUNDLED=[{"id": "t930", "name": "911 Turbo (930)", "gen": "g", "author": "Lionsharp Studios (https://sketchfab.com/lionsharp)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/t930.glb"}, {"id": "gt2rwb-993", "name": "911 GT2 RWB (993)", "gen": "993", "author": "Hyena-Kerfuffle (https://sketchfab.com/Hyena-Kerfuffle)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt2rwb-993.glb"}, {"id": "carrera4s-991", "name": "911 Carrera 4S (991)", "gen": "991", "author": "Karol Miklas (https://sketchfab.com/karolmiklas)", "license": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)", "url": "models/carrera4s-991.glb"}, {"id": "gt3rs-991", "name": "911 GT3 RS (991)", "gen": "991", "author": "ChevroletSS (https://sketchfab.com/ChevroletSS)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt3rs-991.glb"}, {"id": "gt3rs-992", "name": "911 GT3 RS (992)", "gen": "992", "author": "musiss (https://sketchfab.com/musiss)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt3rs-992.glb"}, {"id": "gt3rs-weissach", "name": "911 GT3 RS Weissach", "gen": "992", "author": "", "license": "", "url": "models/gt3rs-weissach.glb"}, {"id": "gt3rs-manthey", "name": "911 GT3 RS Manthey", "gen": "992", "author": "HYPR:IMPS 3D (https://sketchfab.com/HYPRIMPS3D)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt3rs-manthey.glb"}, {"id": "gt3r-rennsport", "name": "911 GT3 R Rennsport", "gen": "992", "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)", "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)", "url": "models/gt3r-rennsport.glb"}, {"id": "gt3r-rennsport-ac", "name": "911 GT3 R Rennsport (yarış kaplamalı)", "gen": "992", "author": "", "license": "", "url": "models/gt3r-rennsport-ac.glb"}];window.GARAJ_DEFAULT_MODEL="gt3rs-weissach";</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
 <script>
   if (innerWidth >= 1000) document.documentElement.classList.add('wide');
   setTimeout(function(){ var b=document.getElementById('boot'); if(b && !b.classList.contains('gone')) b.querySelector('p').textContent='3D motoru yükleniyor. İnternet bağlantısı gerekiyor…'; }, 6000);
@@ -478,13 +479,15 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 
 {
-const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
+const THREE_URL = window.GARAJ_THREE_URL || 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const $ = s => document.querySelector(s);
 const MODE = window.GARAJ_MODE || (location.hash === '#widget' ? 'widget' : 'app');
 document.documentElement.dataset.mode = MODE;
@@ -507,18 +510,19 @@ const store = {
 let cfg = { ...DEF };
 try { Object.assign(cfg, JSON.parse(store.get('garaj.cfg.v1') || '{}')); } catch (e) { }
 if (Array.isArray(window.GARAJ_BUNDLED) && window.GARAJ_BUNDLED.length && (!cfg.slot || MODE === 'wallpaper') && !(cfg.slot && /^m/.test(cfg.slot))) cfg.slot = cfg.slot && window.GARAJ_BUNDLED.some(b => b.id === cfg.slot) ? cfg.slot : (window.GARAJ_DEFAULT_MODEL || window.GARAJ_BUNDLED[0].id);
-const save = () => { if (MODE !== 'wallpaper') store.set('garaj.cfg.v1', JSON.stringify(cfg)); };
+const save = () => { window.__wake?.(); window.__wf?.(); if (MODE !== 'wallpaper') store.set('garaj.cfg.v1', JSON.stringify(cfg)); };
 
 const QUALITY = (() => {
   const q = cfg.quality === 'auto' ? (COARSE || MODE !== 'app' ? 'mid' : 'high') : cfg.quality;
-  return { name: q, msaa: q === 'high' ? 4 : q === 'mid' ? 4 : 0, dpr: q === 'high' ? Math.min(devicePixelRatio, 2) : q === 'mid' ? Math.min(devicePixelRatio, 1.75) : 1, shadows: q !== 'low', shadowSize: q === 'high' ? 2048 : 1024, bloom: q !== 'low', stations: q === 'low' ? 150 : 230 };
+  const phone = COARSE || /Android|iPhone/i.test(navigator.userAgent);
+  return { name: q, phone, fps: phone ? 30 : 60, msaa: q === 'high' ? 4 : q === 'mid' ? (phone ? 2 : 4) : 0, dpr: q === 'high' ? Math.min(devicePixelRatio, phone ? 1.75 : 2) : q === 'mid' ? Math.min(devicePixelRatio, phone ? 1.4 : 1.75) : 1, shadows: q !== 'low', shadowSize: q === 'high' ? 2048 : 1024, bloom: q !== 'low', stations: q === 'low' ? 150 : 230 };
 })();
 
 // ------------------------------------------------------------ renderer / scene
 const stage = $('#stage');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: COARSE ? 'default' : 'high-performance' });
 } catch (e) {
   $('#boot').innerHTML = '<p>Bu cihazda WebGL açılamadı. Tarayıcıda donanım hızlandırmanın açık olduğundan emin ol.</p>';
   throw e;
@@ -759,7 +763,7 @@ const INTERIORS = { orig: ['Orijinal', null], black: ['Siyah', '#151515'], cogna
 
 const paintMat = new THREE.MeshPhysicalMaterial({ color: '#c4161c', roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.03 });
 const M = {
-  glass: new THREE.MeshPhysicalMaterial({ color: '#0a0e13', metalness: 0, roughness: 0.03, transparent: true, opacity: 0.6, envMapIntensity: 1.4, depthWrite: false }),
+  glass: new THREE.MeshPhysicalMaterial({ color: '#0a0e13', metalness: 0, roughness: 0.06, transparent: true, opacity: 0.6, envMapIntensity: 0.75, depthWrite: false }),
   trim: new THREE.MeshPhysicalMaterial({ color: '#060606', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 }),
   chrome: new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06 }),
   grille: new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.72 }),
@@ -961,6 +965,11 @@ function buildProceduralCar(variant) {
     root.add(w); wheels.push(w);
   }
 
+  { const mx = { F: 0, R: 0 }; for (const l of lampMats) { const k = l.front ? 'F' : 'R'; mx[k] = Math.max(mx[k], Math.abs(l.bb.min.x), Math.abs(l.bb.max.x)); }
+    lampU.F.uSplit.value = (mx.F || 0.75) * 0.6; lampU.R.uSplit.value = (mx.R || 0.75) * 0.68;
+    // separate indicator lamps (930, 993, 991…): only they blink, the headlights / tail lights stay as they are
+    if (lampMats.some(l => l.front && l.all)) lampU.F.uSplit.value = 99;
+    if (lampMats.some(l => !l.front && l.all)) lampU.R.uSplit.value = 99; }
   // doors
   const doors = [];
   for (const [ow, side] of [[1, 1], [2, -1]]) {
@@ -1179,10 +1188,28 @@ async function buildImportedCar(id, buf) {
   const lightMeshes = { head: [], tail: [], indF: [], indR: [] };
   const paintSlots = [];
   const pickables = [];
-  const tintCache = new Map();
+  const tintCache = new Map(), lensCache = new Map();
+  const lampU = { F: { uIndK: { value: 0 }, uSplit: { value: 0.45 }, uAmber: { value: new THREE.Color('#ff7a00') } }, R: { uIndK: { value: 0 }, uSplit: { value: 0.5 }, uAmber: { value: new THREE.Color('#ff6a00') } } };
+  const lampMats = [], dashMats = [];
   const tagged = { rim: [], caliper: [], int: [] };
   const keepOrig = (list, m) => { if (!list.some(e => e.m === m)) list.push({ m, color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, map: m.map, clearcoat: m.clearcoat || 0 }); };
-  const emiss = (m, role) => { const nm = m.clone(); nm.emissive = new THREE.Color(EMISSIVE[role]); nm.emissiveIntensity = 0; nm.toneMapped = true; return nm; };
+  const emiss = (m, role, o) => {
+    const nm = m.clone(); nm.emissive = new THREE.Color(EMISSIVE[role]); nm.emissiveIntensity = 0; nm.toneMapped = true;
+    nm.emissiveMap = null; nm.userData.lamp = true; // original emissive masks hide the lamp
+    const bb = new THREE.Box3().setFromObject(o), front = bb.getCenter(new THREE.Vector3()).z > 0;
+    const spansCentre = bb.min.x < -0.05 && bb.max.x > 0.05;
+    const own = { uAll: { value: (role === 'ind' || role === 'indF' || role === 'indR') && !spansCentre ? 1 : 0 } };
+    const grp = lampU[front ? 'F' : 'R'];
+    lampMats.push({ front, bb, all: own.uAll.value === 1 });
+    nm.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, grp, own);
+      sh.vertexShader = 'varying float vLampX;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vLampX = (modelMatrix * vec4(transformed, 1.0)).x;');
+      sh.fragmentShader = 'varying float vLampX;\nuniform float uIndK, uSplit, uAll;\nuniform vec3 uAmber;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n  { float zone = max(uAll, smoothstep(uSplit - 0.03, uSplit + 0.03, abs(vLampX)));\n    float on = step(0.001, uIndK);\n    totalEmissiveRadiance = mix(totalEmissiveRadiance, uAmber * uIndK, zone * on);\n    totalEmissiveRadiance *= mix(1.0, 0.0, uAll * (1.0 - on)); }');
+    };
+    nm.customProgramCacheKey = () => 'lamp';
+    return nm;
+  };
   model.traverse(o => {
     if (!o.isMesh) return;
     let role = meshRole(o);
@@ -1197,9 +1224,20 @@ async function buildImportedCar(id, buf) {
       role = c.z > 0 ? 'head' : 'tail';
     }
     const mats = [].concat(o.material);
+    for (const m of mats) { // near-mirror source materials make pin-point highlights that bloom into floating white squares
+      if (m.roughness !== undefined && m.roughness < 0.12) m.roughness = 0.12;
+      if (m.clearcoatRoughness !== undefined && m.clearcoatRoughness < 0.06) m.clearcoatRoughness = 0.06;
+    }
     const out = mats.map((m, i) => {
       const tn = m.name || '';
-      if (tn.startsWith('GARAJ_GLASS')) return M.glass;
+      if (tn.startsWith('GARAJ_GLASS')) {
+        const hsl = {}; m.color.getHSL(hsl);
+        if (hsl.s > 0.35 && hsl.l > 0.08 && new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).z < 0) { // tinted rear lamp lens (red / amber): keep its colour, translucent
+          if (!lensCache.has(m)) lensCache.set(m, new THREE.MeshPhysicalMaterial({ color: m.color.clone().multiplyScalar(1.15), roughness: 0.08, metalness: 0, transparent: true, opacity: 0.5, envMapIntensity: 0.6, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.05 }));
+          return lensCache.get(m);
+        }
+        return M.glass;
+      }
       if (tn.startsWith('GARAJ_RIM')) { keepOrig(tagged.rim, m); }
       else if (tn.startsWith('GARAJ_CALIPER')) { keepOrig(tagged.caliper, m); }
       else if (tn.startsWith('GARAJ_INT')) { keepOrig(tagged.int, m); }
@@ -1210,10 +1248,17 @@ async function buildImportedCar(id, buf) {
         return m;
       }
       if (role === 'glass') return M.glass;
+      if (!EMISSIVE[role] && ((m.emissive && m.emissive.getHex() > 0) || m.emissiveMap)) {
+        const dm = m.clone(); dm.userData.dashK = Math.min(0.6, m.emissiveIntensity || 1); dm.emissiveIntensity = 0; dashMats.push(dm); return dm;
+      }
       if (EMISSIVE[role]) {
-        const nm = emiss(m, role);
         let ek = role;
         if (role === 'ind') ek = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).z > 0 ? 'indF' : 'indR';
+        { // a full-width light bar tagged as indicator is really the tail / DRL bar
+          const bb = new THREE.Box3().setFromObject(o);
+          if ((ek === 'indR' || ek === 'indF') && bb.min.x < -0.05 && bb.max.x > 0.05) ek = ek === 'indR' ? 'tail' : 'drl';
+        }
+        const nm = emiss(m, ek, o);
         (emissive[ek] || emissive.tail).push(nm);
         const lk = role === 'ind' ? (new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).z > 0 ? 'indF' : 'indR') : role === 'brake' || role === 'drl' ? null : role;
         if (lk && lightMeshes[lk]) lightMeshes[lk].push(o);
@@ -1274,7 +1319,7 @@ async function buildImportedCar(id, buf) {
   }
 
   return {
-    kind: 'glb', slot: id, std, meta, root, body: bodyNode, doors, hood, tagged, eye: meta.eye ? new THREE.Vector3(...meta.eye) : null, wheels: [], anchors, ride: 0, pickables, emissive, paintSlots, nodes, roles,
+    kind: 'glb', lampU, dashMats, slot: id, std, meta, root, body: bodyNode, doors, hood, tagged, eye: meta.eye ? new THREE.Vector3(...meta.eye) : null, wheels: [], anchors, ride: 0, pickables, emissive, paintSlots, nodes, roles,
     dims: { length: size.z, width: size.x, height: size.y },
     applyRoof() { },
     partOf(hit) { return hit.object.userData.part || 'body'; },
@@ -1330,7 +1375,7 @@ function buildRig() {
     s.position.copy(p); const t = new THREE.Object3D(); t.position.set(p.x * 1.4, 0, p.z + 10);
     car.root.add(s, t); s.target = t; rig.spots.push(s);
   }
-  const tp = new THREE.PointLight('#ff2020', 0, 3.2, 2); tp.position.set(0, A.tail[0].y - 0.1, A.tail[0].z - 0.3); car.root.add(tp); rig.points.tail = tp;
+  const tp = new THREE.PointLight('#ff2020', 0, 3.2, 2); tp.position.set(0, A.tail[0].y, A.tail[0].z - 0.7); car.root.add(tp); rig.points.tail = tp;
   const cp = new THREE.PointLight('#ffd9a8', 0, 2.2, 2); cp.position.copy(A.cabin); car.root.add(cp); rig.points.cabin = cp;
 }
 
@@ -1359,7 +1404,7 @@ const smoke = (() => {
       parts.push({
         x: at.x + (rng() - 0.5) * 0.04, y: at.y + (rng() - 0.5) * 0.03, z: at.z,
         vx: (rng() - 0.5) * 0.18, vy: 0.05 + rng() * 0.12, vz: -(0.55 + rng() * 0.5) * (1 + big * 0.6),
-        age: 0, life: 2.2 + rng() * 1.6 + big, s0: 0.09 + rng() * 0.05, s1: 0.9 + rng() * 0.7 + big * 0.8, a0: (0.16 + rng() * 0.1) * (1 + big * 0.8), seed: rng(),
+        age: 0, life: 2.2 + rng() * 1.6 + big, s0: 0.09 + rng() * 0.05, s1: 0.9 + rng() * 0.7 + big * 0.8, a0: (0.07 + rng() * 0.06) * (1 + big * 1.6), seed: rng(),
       });
     }
   }
@@ -1605,6 +1650,7 @@ function goCam(i, instant) {
   exitInside();
   camIndex = (i + CAMS.length) % CAMS.length;
   const to = new THREE.Vector3(...CAMS[camIndex][1]);
+  const asp = camera.aspect; if (asp < 1) { const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * asp); const need = 2.75 / Math.tan(hf); const off = to.clone().sub(controls.target); if (off.length() < need) to.copy(controls.target).add(off.setLength(need)); }
   if (instant) { camera.position.copy(to); controls.update(); return; }
   camTween = { from: camera.position.clone(), to, t: 0 };
 }
@@ -1627,7 +1673,7 @@ async function loadCar() {
   if (!next) next = buildProceduralCar(cfg.model);
   exitInside();
   if (car) { scene.remove(car.root); car.dispose(); }
-  car = next; scene.add(car.root);
+  car = next; scene.add(car.root); tagBloomLayers(car); wake(3); scheduleWidgetFrames(3500);
   S.flashUntil = 0;
   buildRig();
   CS.dirty = true;
@@ -1699,24 +1745,74 @@ async function modelBuffer(id) {
 function setLoading(on) { document.body.classList.toggle('loading-model', !!on); if (on) $('#mload').textContent = 'Model yükleniyor…'; }
 
 // ------------------------------------------------------------ resize / render loop
-let composer = null, bloom = null;
+let composer = null, bloom = null, bloomComposer = null, combine = null, maskRT = null, lampsLit = false;
+const L_LAMP = 1, L_OCC = 2;
+const BLACK = new THREE.MeshBasicMaterial({ color: 0x000000 });
+// Selective bloom: only real lamp meshes glow. A half-resolution mask (opaque bodywork in black, lamps in colour)
+// is blurred and added on top, so studio reflections on paint and chrome never bloom. Skipped entirely when no lamp is lit.
 function setupComposer() {
   if (!QUALITY.bloom) return;
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: QUALITY.msaa });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.35, 1.0);
-  composer.addPass(bloom);
+  maskRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  bloomComposer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
+  bloomComposer.renderToScreen = false;
+  bloomComposer.addPass(new TexturePass(maskRT.texture));
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.12, 0.0);
+  bloomComposer.addPass(bloom);
+  combine = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, tBloom: { value: null }, uK: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse, tBloom; uniform float uK; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c.rgb)) || any(isinf(c.rgb))) c.rgb = vec3(0.0); c.rgb = min(c.rgb, vec3(40.0)); if (uK > 0.0) { vec3 g = max(texture2D(tBloom, vUv).rgb - 0.004, 0.0) * uK; c.rgb += g; c.a = max(c.a, clamp(dot(g, vec3(0.5, 0.4, 0.1)), 0.0, 1.0)); } gl_FragColor = c; }',
+  });
+  composer.addPass(combine);
   composer.addPass(new OutputPass());
+}
+function renderBloomMask() {
+  const bg = scene.background, fog = scene.fog, mask = camera.layers.mask, ac = renderer.autoClear;
+  scene.background = null; scene.fog = null;
+  renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 0); renderer.clear();
+  renderer.autoClear = false;
+  scene.overrideMaterial = BLACK; camera.layers.set(L_OCC); renderer.render(scene, camera);
+  scene.overrideMaterial = null; camera.layers.set(L_LAMP); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NeutralToneMapping; renderer.render(scene, camera); renderer.toneMapping = tm;
+  camera.layers.mask = mask; renderer.autoClear = ac; scene.background = bg; scene.fog = fog;
+  renderer.setRenderTarget(null);
+  bloomComposer.render();
+  combine.uniforms.tBloom.value = bloomComposer.readBuffer.texture;
+}
+function renderFrame() {
+  if (!composer) { renderer.render(scene, camera); return; }
+  combine.uniforms.uK.value = lampsLit ? 0.6 : 0;
+  if (lampsLit) renderBloomMask();
+  composer.render();
+}
+// put the car's meshes on the bloom layers: lamps glow, opaque parts hide lamps behind them
+function tagBloomLayers(c) {
+  const lampSet = new Set([M.head, M.drl, M.tail, M.ind]);
+  c.root.traverse(o => {
+    if (!o.isMesh) return;
+    const mats = [].concat(o.material);
+    if (mats.some(m => m.userData?.lamp || lampSet.has(m))) o.layers.enable(L_LAMP);
+    else if (mats.every(m => !m.transparent)) o.layers.enable(L_OCC);
+  });
 }
 setupComposer();
 function resize() {
   const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  if (!view.inside) camera.fov = w / h < 0.8 ? 42 : 30;
+  if (!view.inside) camera.fov = w / h < 0.8 ? 38 : 30;
   camera.updateProjectionMatrix();
-  composer?.setSize(w, h);
+  if (!view.inside && w / h < 1) {
+    const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * w / h);
+    const need = 2.75 / Math.tan(hf);
+    const off = camera.position.clone().sub(controls.target);
+    if (off.length() < need) camera.position.copy(controls.target).add(off.setLength(need));
+    controls.maxDistance = Math.max(15, need * 1.4);
+  }
+  composer?.setSize(w, h); wake(1);
+  if (maskRT) { const pr = renderer.getPixelRatio() * 0.5; maskRT.setSize(Math.round(w * pr), Math.round(h * pr)); bloomComposer.setPixelRatio(1); bloomComposer.setSize(Math.round(w * pr), Math.round(h * pr)); }
   smoke.mat.uniforms.uScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
 }
 new ResizeObserver(resize).observe(stage);
@@ -1747,7 +1843,7 @@ function updateVisuals(dt, frozenBlink) {
 
   // smoke emission
   if (S.engine === 'running' && cfg.smoke > 0) {
-    emitAcc += dt * (16 + S.revLoad * 40);
+    emitAcc += dt * (6 + S.revLoad * 34);
     const n = Math.floor(emitAcc); emitAcc -= n;
     if (n) for (const p of car.anchors.exhaust) smoke.emit(car.root.localToWorld(p.clone()), n, S.revLoad * 0.6);
   }
@@ -1776,7 +1872,7 @@ function updateVisuals(dt, frozenBlink) {
   const anyOpen = car.doors.some(d => d.angle > 0.02);
 
   // lights
-  const blinkOn = frozenBlink !== undefined ? frozenBlink : (t % 0.76) < 0.38;
+  const blinkOn = frozenBlink !== undefined ? frozenBlink : window.__blink !== undefined ? window.__blink : (t % 0.76) < 0.38;
   const flash = t < S.flashUntil && ((S.flashUntil - t) % 0.38) > 0.12;
   const indOn = (S.hazards && blinkOn) || flash;
   if (frozenBlink === undefined && S.hazards && blinkOn !== S.lastBlink) { sound.tick(blinkOn); }
@@ -1787,31 +1883,68 @@ function updateVisuals(dt, frozenBlink) {
   const night = cfg.env === 'night' ? 1.6 : 1;
   const em = car.emissive, brakeOn = t < S.brakeUntil;
   const setE = (list, col, k) => { for (const m of list || []) { m.emissive.copy(col); m.emissiveIntensity = k; } };
-  setE(em.head, LC.head, headOn ? 4 : (drlOn && car.kind === 'glb' && !em.drl.length) ? 1.2 : 0);
-  setE(em.drl, LC.white, drlOn ? 3.2 : 0);
-  setE(em.tail, LC.red, brakeOn && !em.brake.length ? 4.5 : tailLevel);
-  setE(em.brake, LC.red, brakeOn ? 5 : 0);
-  setE(em.reverse, LC.white, 0);
-  // indicators: dedicated lamps if the model has them, otherwise the amber light sits inside the head / tail units (as on a 992)
-  if (em.indF.length) setE(em.indF, LC.amber, indOn ? 4 : 0); else if (indOn) { setE(em.head, LC.amber, 4); setE(em.drl, LC.amber, 4); }
-  if (em.indR.length) setE(em.indR, LC.amber, indOn ? 4 : 0); else if (indOn) setE(em.tail, LC.amber, 4);
+  if (car.lampU) {
+    // real lamp geometry: white / red base, amber blinks in the outer part of each lamp unit (as on the car)
+    setE(em.head, LC.head, headOn ? 7 : (drlOn && !em.drl.length) ? 2.2 : 0);
+    setE(em.drl, LC.white, drlOn ? 4.2 : 0);
+    setE(em.tail, LC.red, brakeOn && !em.brake.length ? 8 : tailLevel * 1.7);
+    setE(em.brake, LC.red, brakeOn ? 8 : 0);
+    setE(em.reverse, LC.white, 0);
+    setE(em.indF, LC.amber, 0); setE(em.indR, LC.amber, 0);
+    car.lampU.F.uIndK.value = car.lampU.R.uIndK.value = indOn ? 7.5 : 0;
+  } else {
+    setE(em.head, LC.head, headOn ? 4 : 0);
+    setE(em.drl, LC.white, drlOn ? 3.2 : 0);
+    setE(em.tail, LC.red, brakeOn && !em.brake.length ? 4.5 : tailLevel);
+    setE(em.brake, LC.red, brakeOn ? 5 : 0);
+    if (em.indF.length) setE(em.indF, LC.amber, indOn ? 4 : 0); else if (indOn) { setE(em.head, LC.amber, 4); setE(em.drl, LC.amber, 4); }
+    if (em.indR.length) setE(em.indR, LC.amber, indOn ? 4 : 0); else if (indOn) setE(em.tail, LC.amber, 4);
+  }
+  lampsLit = headOn || drlOn || indOn || brakeOn || tailLevel > 0;
   M.screen.emissiveIntensity = run ? 1.6 : 0;
+  for (const m of car.dashMats || []) m.emissiveIntensity = run || anyOpen ? m.userData.dashK : 0;
   rig.sprites.head.forEach(s => { s.material.opacity = headOn ? 0.8 : drlOn ? 0.3 : 0; s.scale.setScalar(s.userData.base * (headOn ? 1 : 0.6)); });
   rig.sprites.tail.forEach(s => { const lv = brakeOn ? 4.5 : tailLevel; s.material.opacity = Math.min(1, lv / 2.2) * 0.8; s.scale.setScalar(s.userData.base * (lv > 2 ? 1.4 : 1)); });
   [...rig.sprites.indF, ...rig.sprites.indR].forEach(s => { s.material.opacity = indOn ? 1 : 0; });
   rig.spots.forEach(s => { s.intensity = headOn ? 55 * night : 0; s.color.copy(LC.head); });
-  rig.points.tail.intensity = (brakeOn ? 4.5 : tailLevel) * 0.8 * night;
+  rig.points.tail.intensity = (brakeOn ? 3 : tailLevel) * (car.lampU ? 0.25 : 0.8) * night;
   rig.points.cabin.intensity = anyOpen || t < S.welcomeUntil ? 1.4 : 0;
 }
 
-let last = performance.now(), running = true, firstFrame = true;
+let last = performance.now(), running = true, firstFrame = true, lastDraw = 0, wakeUntil = 0, pointerDown = false;
+// Power: draw only while something moves. Phones are capped at 30 fps unless a finger is on the screen.
+function wake(sec = 1.5) { wakeUntil = Math.max(wakeUntil, performance.now() / 1000 + sec); }
+window.__wake = wake;
+window.__wf = () => scheduleWidgetFrames(4000);
+for (const ev of ['pointerdown', 'wheel', 'click', 'input', 'change', 'keydown']) addEventListener(ev, () => wake(), { passive: true, capture: true });
+addEventListener('pointerdown', () => { pointerDown = true; }, { capture: true });
+addEventListener('pointerup', () => { pointerDown = false; wake(2); }, { capture: true });
+addEventListener('pointercancel', () => { pointerDown = false; }, { capture: true });
+addEventListener('pointermove', e => { if (e.buttons || pointerDown) wake(); }, { passive: true, capture: true });
+let lastTouch = performance.now();
+addEventListener('pointerdown', () => { lastTouch = performance.now(); }, { capture: true });
+function autoRotateAwake() { return MODE !== 'app' || !QUALITY.phone || performance.now() - lastTouch < 12000; }
+function busy() {
+  const t = S.t;
+  return pointerDown || camTween || (controls.autoRotate && autoRotateAwake()) ||
+    S.engine !== 'off' || S.hazards || t < S.flashUntil || t < S.welcomeUntil || t < S.brakeUntil ||
+    smoke.count > 0 || car.doors.some(d => d.angle !== d.target) || (car.hood && car.hood.angle !== car.hood.target) ||
+    performance.now() / 1000 < wakeUntil;
+}
 function frame(now) {
   if (!running) return;
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now; S.t += dt;
   if (!car) return;
+  const ar = controls.autoRotate; if (ar && !autoRotateAwake()) controls.autoRotate = false;
+  const moved = !view.inside && controls.update();
+  controls.autoRotate = ar;
+  if (!firstFrame && !moved && !busy()) return; // nothing changes: no GPU work at all
+  const gap = QUALITY.phone && !pointerDown && !camTween ? 1000 / QUALITY.fps - 2 : 0;
+  if (now - lastDraw < gap) return;
+  const step = Math.min(0.1, lastDraw ? (now - lastDraw) / 1000 : dt); lastDraw = now;
   if (camTween) {
-    camTween.t = Math.min(1, camTween.t + dt / 1.1);
+    camTween.t = Math.min(1, camTween.t + step / 1.1);
     camera.position.lerpVectors(camTween.from, camTween.to, ease(camTween.t));
     if (camTween.t >= 1) camTween = null;
   }
@@ -1820,11 +1953,11 @@ function frame(now) {
     camera.position.copy(e);
     const cp = Math.cos(view.pitch);
     camera.lookAt(e.x + Math.sin(view.yaw) * cp, e.y + Math.sin(view.pitch), e.z + Math.cos(view.yaw) * cp);
-  } else controls.update();
-  updateVisuals(dt);
+  }
+  updateVisuals(step);
   updateTach();
   if (CS.dirty) CS.update();
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  renderFrame();
   if (firstFrame) { firstFrame = false; $('#boot').classList.add('gone'); }
 }
 document.addEventListener('visibilitychange', () => {
@@ -1909,7 +2042,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === ' ') { S.rev = false; $('#b-rev').classList.remove('on'); } });
 
-function syncUI() {
+function syncUI() { window.__wake?.(2);
   const set = (id, on) => $('#b-' + id)?.classList.toggle('on', !!on);
   set('engine', S.engine === 'running' || S.engine === 'cranking');
   set('lights', S.lights); set('hazards', S.hazards);
@@ -2008,7 +2141,7 @@ function renderPanel() {
   }
   if (tab === 'widget') {
     P.innerHTML = `
-      ${IS_ANDROID ? `<section><h3>Android widget’ı</h3><p class="hint">Aracın şu anki rengi, modeli ve kamerasıyla widget kareleri üretilir: far, dörtlü, kapılar ve çalışan motorun egzoz dumanı dahil. Ana ekrandaki widget düğmeleri bu kareler arasında geçiş yapar.</p><button class="btn wide" id="exportWidget">Widget’ı güncelle</button><div id="exportProg" class="hint"></div></section>` : ''}
+      ${IS_ANDROID ? `<section><h3>Android widget’ı ve kilit ekranı</h3><p class="hint">Widget, arabanı burada seçtiğin model, renk ve jantlarla gösterir. Bir şeyi değiştirdiğinde birkaç saniye içinde kendiliğinden güncellenir. Widget’ta okları kullanarak arabayı döndürebilir, büyüteçle yakınlaştırabilir, farları ve dörtlüleri açabilirsin.</p><button class="btn wide" id="exportWidget">Şimdi güncelle</button><div id="exportProg" class="hint"></div><button class="btn wide" id="setWallpaper">Kilit ekranına ekle (canlı duvar kâğıdı)</button><p class="hint">Samsung One UI 7, başka uygulamaların widget’larını kilit ekranına koymaya izin vermiyor. Arabanı kilit ekranında görmek için canlı duvar kâğıdını seç ve “Kilit ekranı ve ana ekran” de. Widget’ın kendisini kilit ekranına koymak istersen Samsung’un Good Lock uygulamasındaki LockStar modülünü kullanabilirsin.</p></section>` : ''}
       <section><h3>Widget görünümü</h3><p class="hint">Ayar paneli olmadan, yalnızca araç ve kontrollerle açılır. Renk ve model burada, uygulama içinden ayarlanır.</p><button class="btn wide" id="previewWidget">${MODE === 'widget' ? 'Uygulama görünümüne dön' : 'Widget görünümünü aç'}</button></section>
       <section><h3>Ayar kodu</h3><p class="hint">Masaüstü duvar kâğıdına (Lively) aynı aracı taşımak için bu kodu kopyala, Lively’de “Ayar kodu” alanına yapıştır.</p><textarea class="txt" id="cfgCode" rows="3" readonly>${exportCode()}</textarea><div class="row"><button class="btn" id="copyCode">Kopyala</button></div>
       <label class="hint" for="importCode">Başka bir cihazdan kod yapıştır:</label><textarea class="txt" id="importCode" rows="2"></textarea><div class="row"><button class="btn" id="applyCode">Uygula</button></div></section>`;
@@ -2089,7 +2222,8 @@ pbody.addEventListener('click', async e => {
   if (b.id === 'copyCode') { try { await navigator.clipboard.writeText($('#cfgCode').value); toast('Kopyalandı'); } catch (er) { $('#cfgCode').select(); toast('Metni seçip kopyala'); } return; }
   if (b.id === 'applyCode') { importCode($('#importCode').value); return; }
   if (b.id === 'previewWidget') { const m = document.documentElement.dataset.mode === 'widget' ? 'app' : 'widget'; document.documentElement.dataset.mode = m; document.body.classList.remove('panel-open'); toast(m === 'widget' ? 'Widget görünümü (çıkmak için sağ üst)' : 'Uygulama görünümü'); return; }
-  if (b.id === 'exportWidget') { exportWidgetFrames(); return; }
+  if (b.id === 'exportWidget') { exportWidgetFrames(false); return; }
+  if (b.id === 'setWallpaper') { try { window.AndroidBridge?.setWallpaper?.(); } catch (e) { } return; }
 });
 pbody.addEventListener('input', e => {
   const t = e.target;
@@ -2133,62 +2267,83 @@ $('#exitWidget').innerHTML = icon('close');
 $('#exitWidget').onclick = () => { document.documentElement.dataset.mode = 'app'; };
 
 // ------------------------------------------------------------ Android widget export
-async function exportWidgetFrames() {
-  if (!IS_ANDROID) return;
-  const prog = $('#exportProg');
-  const W = 1200, H = 640;
+// Widget / lock-screen frames. The widget shows the car from WF.N angles in 4 lighting states
+// (o: parked, l: lights, h: hazards amber phase, lh: lights + hazards); the live wallpaper turns through WF.WN angles.
+const WF = { N: 12, WN: 48, states: ['o', 'l', 'h', 'lh'], W: 1000, H: 620, OUT: 900 };
+let exporting = false, autoTimer = 0;
+function widgetSig() {
+  const c = { ...cfg }; for (const k of ['autorotate', 'volume', 'wind', 'quality', 'cam', 'tab']) delete c[k];
+  return JSON.stringify([c, WF.N, WF.WN, 4]);
+}
+function frameSink() {
+  if (window.AndroidBridge?.saveFrame) return { save: (n, b) => window.AndroidBridge.saveFrame(n, b), done: (n, sig) => window.AndroidBridge.framesDone(n, sig, WF.N, WF.WN, car.meta?.name || ''), sig: () => { try { return window.AndroidBridge.frameSig?.() || ''; } catch (e) { return ''; } } };
+  if (window.__frameSink) return window.__frameSink;
+  return null;
+}
+// re-render the widget frames by itself when the car or its look changed (no button needed)
+function scheduleWidgetFrames(delay = 2500) {
+  const sink = frameSink(); if (!sink || MODE !== 'app') return;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { if (car && !exporting && sink.sig() !== widgetSig()) exportWidgetFrames(true); }, delay);
+}
+async function exportWidgetFrames(silent) {
+  const sink = frameSink(); if (!sink || !car || exporting) return 0;
+  exporting = true;
+  const prog = $('#exportProg'), note = t => { if (prog) prog.textContent = t; if (!silent) toast(t); };
+  const { W, H } = WF;
   exitInside();
-  const keep = { dpr: renderer.getPixelRatio(), cam: camera.position.clone(), tgt: controls.target.clone(), S: { ...S }, doors: car.doors.map(d => d.target), hood: car.hood?.target, fog: scene.fog };
+  const keep = { dpr: renderer.getPixelRatio(), cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, S: { ...S }, doors: car.doors.map(d => d.target), hood: car.hood?.target, fog: scene.fog };
   running = false; rng = mulberry(911);
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.fov = 20; camera.near = 0.1;
-  camera.position.set(7.4, 1.45, 4.3); controls.target.set(0, 0.52, 0.1); camera.lookAt(controls.target); camera.updateProjectionMatrix();
-  smoke.mat.uniforms.uScale.value = H / (2 * Math.tan(THREE.MathUtils.degToRad(10)));
+  composer?.setSize(W, H); if (maskRT) { maskRT.setSize(W / 2, H / 2); bloomComposer.setSize(W / 2, H / 2); }
+  camera.aspect = W / H; camera.fov = 22; camera.updateProjectionMatrix();
   backdrop.visible = false; floor.visible = false; scene.fog = null;
   renderer.setClearColor(0x000000, 0);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true });
-  const setState = (L, D, E, Z) => {
-    S.lights = !!L; S.hazards = !!Z; S.locked = false; S.welcomeUntil = 0; S.flashUntil = 0; S.brakeUntil = 0;
-    S.engine = E ? 'running' : 'off'; S.rpm = E ? 850 : 0; S.rev = false; S.revLoad = 0;
-    for (const d of car.doors) { d.angle = D; d.target = D; d.closing = false; }
+  const ctr = new THREE.Vector3(0, 0.5, 0), dist = 9.2, el = 0.2, az0 = Math.atan2(5.4, 6.0);
+  const place = (i, n) => { const az = az0 + i / n * Math.PI * 2; camera.position.set(Math.sin(az) * Math.cos(el) * dist, ctr.y + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); camera.lookAt(ctr); camera.updateMatrixWorld(); };
+  const setState = st => {
+    S.lights = st.includes('l'); S.hazards = st.includes('h'); S.locked = false; S.welcomeUntil = 0; S.flashUntil = 0; S.brakeUntil = 0;
+    S.engine = st === 'd' ? 'running' : 'off'; S.rpm = 0; S.rev = false; S.revLoad = 0;
+    for (const d of car.doors) { d.angle = 0; d.target = 0; d.closing = false; }
     if (car.hood) { car.hood.angle = 0; car.hood.target = 0; }
+    smoke.reset();
   };
-  const shot = blink => { updateVisuals(0.0001, blink); CS.update(); renderer.render(scene, camera); cx.clearRect(0, 0, W, H); cx.drawImage(renderer.domElement, 0, 0); };
-  // 1) tight crop around the car itself (closed, no smoke) so the widget shows only the car, zoomed in
-  setState(0, 0, 0, 0); smoke.reset(); shot(false);
-  const px = cx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; }
-  const padX = Math.round((x1 - x0) * 0.04), padY = Math.round((y1 - y0) * 0.06);
-  const crop = { x: Math.max(0, x0 - padX), y: Math.max(0, y0 - padY) }; crop.w = Math.min(W, x1 + padX) - crop.x; crop.h = Math.min(H, y1 + padY) - crop.y;
-  const out = document.createElement('canvas'); const scale = Math.min(1, 720 / crop.w);
-  out.width = Math.round(crop.w * scale); out.height = Math.round(crop.h * scale); const ox = out.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true });
+  const shot = st => { setState(st); updateVisuals(0.0001, st.includes('h')); CS.update(); renderFrame(); cx.clearRect(0, 0, W, H); cx.drawImage(renderer.domElement, 0, 0); };
   let n = 0;
   try {
-    for (const L of [0, 1]) for (const D of [0, 1]) for (const E of [0, 1]) for (const Z of [0, 1]) {
-      const keyS = `${L}${D}${E}${Z}`, frames = E ? 4 : Z ? 2 : 1;
-      setState(L, D, E, Z); smoke.reset();
-      if (E) for (let s = 0; s < 75; s++) { S.t += 0.04; updateVisuals(0.04, false); }
-      for (let k = 0; k < frames; k++) {
-        if (k > 0 && E) for (let s = 0; s < 11; s++) { S.t += 0.04; updateVisuals(0.04, Z ? k % 2 === 0 : false); }
-        shot(Z ? k % 2 === 0 : false);
-        ox.clearRect(0, 0, out.width, out.height);
-        ox.drawImage(cv, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
-        const url = out.toDataURL('image/webp', 0.9);
-        window.AndroidBridge.saveFrame(`${keyS}_${k}`, url.slice(url.indexOf(',') + 1));
-        n++; if (prog) prog.textContent = `${n} kare hazır`;
-        await new Promise(r => setTimeout(r, 0));
-      }
+    // 1) one crop box for every angle, so the car keeps its size while it turns
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let i = 0; i < WF.N; i++) {
+      place(i, WF.N); shot('o');
+      const px = cx.getImageData(0, 0, W, H).data;
+      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (px[(y * W + x) * 4 + 3] > 30) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      await new Promise(r => setTimeout(r, 0));
     }
-    window.AndroidBridge.framesDone(n);
-    toast('Widget güncellendi');
-  } catch (e) { console.error(e); toast('Widget kareleri üretilemedi'); }
+    if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; }
+    const pad = Math.round((x1 - x0) * 0.03);
+    const crop = { x: Math.max(0, x0 - pad), y: Math.max(0, y0 - pad) }; crop.w = Math.min(W, x1 + pad) - crop.x; crop.h = Math.min(H, y1 + pad) - crop.y;
+    const out = document.createElement('canvas'); const sc = Math.min(1, WF.OUT / crop.w);
+    out.width = Math.round(crop.w * sc); out.height = Math.round(crop.h * sc); const ox = out.getContext('2d');
+    const emit = async name => {
+      ox.clearRect(0, 0, out.width, out.height); ox.drawImage(cv, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
+      const url = out.toDataURL('image/webp', 0.88); sink.save(name, url.slice(url.indexOf(',') + 1)); n++;
+      if (n % 6 === 0) { note(`Widget hazırlanıyor… %${Math.round(n / (WF.N * WF.states.length + WF.WN) * 100)}`); await new Promise(r => setTimeout(r, 0)); }
+    };
+    // 2) widget frames
+    for (const st of WF.states) for (let i = 0; i < WF.N; i++) { place(i, WF.N); shot(st); await emit(`a${String(i).padStart(2, '0')}_${st}`); }
+    // 3) lock-screen wallpaper: fine steps, running lights on
+    for (let i = 0; i < WF.WN; i++) { place(i * WF.N / WF.WN, WF.N); shot('d'); await emit(`w${String(i).padStart(2, '0')}`); }
+    sink.done(n, widgetSig());
+    note('Widget ve kilit ekranı güncellendi');
+  } catch (e) { console.error(e); note('Widget kareleri üretilemedi'); }
   rng = Math.random; smoke.reset();
   Object.assign(S, keep.S); car.doors.forEach((d, i) => { d.target = keep.doors[i]; });
   if (car.hood) car.hood.target = keep.hood || 0;
   backdrop.visible = true; floor.visible = true; scene.fog = keep.fog; CS.dirty = true;
   renderer.setPixelRatio(keep.dpr); camera.position.copy(keep.cam); controls.target.copy(keep.tgt);
-  resize(); running = true; last = performance.now(); requestAnimationFrame(frame);
+  resize(); running = true; last = performance.now(); exporting = false; wake(2); requestAnimationFrame(frame);
+  return n;
 }
 
 // ------------------------------------------------------------ Lively wallpaper bridge
@@ -2242,7 +2397,7 @@ await refreshLibrary().catch(() => { });
 await loadCar();
 if (MODE !== 'app') document.body.classList.remove('panel-open');
 requestAnimationFrame(frame);
-window.garaj = { cfg, S, actions, scene, camera, renderer, exportWidgetFrames };
+window.garaj = { dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
 }
 
 </script>
