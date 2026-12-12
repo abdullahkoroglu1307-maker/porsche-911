@@ -1404,7 +1404,7 @@ const smoke = (() => {
       parts.push({
         x: at.x + (rng() - 0.5) * 0.04, y: at.y + (rng() - 0.5) * 0.03, z: at.z,
         vx: (rng() - 0.5) * 0.18, vy: 0.05 + rng() * 0.12, vz: -(0.55 + rng() * 0.5) * (1 + big * 0.6),
-        age: 0, life: 2.2 + rng() * 1.6 + big, s0: 0.09 + rng() * 0.05, s1: 0.9 + rng() * 0.7 + big * 0.8, a0: (0.07 + rng() * 0.06) * (1 + big * 1.6), seed: rng(),
+        age: 0, life: 2.2 + rng() * 1.6 + big, s0: 0.09 + rng() * 0.05, s1: 0.9 + rng() * 0.7 + big * 0.8, a0: (0.045 + rng() * 0.04) * (1 + big * 2.2), seed: rng(),
       });
     }
   }
@@ -1843,7 +1843,7 @@ function updateVisuals(dt, frozenBlink) {
 
   // smoke emission
   if (S.engine === 'running' && cfg.smoke > 0) {
-    emitAcc += dt * (6 + S.revLoad * 34);
+    emitAcc += dt * (2.5 + S.revLoad * 30);
     const n = Math.floor(emitAcc); emitAcc -= n;
     if (n) for (const p of car.anchors.exhaust) smoke.emit(car.root.localToWorld(p.clone()), n, S.revLoad * 0.6);
   }
@@ -1891,7 +1891,7 @@ function updateVisuals(dt, frozenBlink) {
     setE(em.brake, LC.red, brakeOn ? 8 : 0);
     setE(em.reverse, LC.white, 0);
     setE(em.indF, LC.amber, 0); setE(em.indR, LC.amber, 0);
-    car.lampU.F.uIndK.value = car.lampU.R.uIndK.value = indOn ? 7.5 : 0;
+    car.lampU.F.uIndK.value = car.lampU.R.uIndK.value = indOn ? 4.6 : 0;
   } else {
     setE(em.head, LC.head, headOn ? 4 : 0);
     setE(em.drl, LC.white, drlOn ? 3.2 : 0);
