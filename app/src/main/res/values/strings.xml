@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Garaj 911</string>
+    <string name="widget_name">Garaj 911 kontrol</string>
+    <string name="widget_desc">Arabanı ana ekranda çalıştır: motor, egzoz dumanı, farlar, dörtlüler ve kapılar.</string>
+    <string name="widget_empty">Uygulamayı aç, Ayarlar → Widget → “Widget’ı güncelle”ye dokun.</string>
+    <string name="widget_updated">Widget güncellendi (%1$d kare)</string>
+    <string name="pick_model">3D model seç (.glb)</string>
+    <string name="car">Araba</string>
+    <string name="engine">Motor</string>
+    <string name="lights">Farlar</string>
+    <string name="hazards">Dörtlüler</string>
+    <string name="doors">Kapılar</string>
+    <string name="widget_mini_name">Garaj 911 mini</string>
+    <string name="widget_mini_desc">Sadece araba: ana ekranda 2x1 alana, kilit ekranında saatin altına sığar. Dokununca motor ve farlar.</string>
+    <string name="widget_empty_short">Uygulamada Widget\'ı güncelle</string>
+</resources>

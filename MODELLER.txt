@@ -1,0 +1,15 @@
+GARAJ 911 — paketteki 3D modeller ve lisansları
+Modeller Garaj formatına çevrildi (kapı, kaput, jant, ışık ayrımı; dokular küçültüldü). Kişisel kullanım içindir.
+
+911 Turbo (930)              Lionsharp Studios (sketchfab.com/lionsharp) — CC BY 4.0
+911 GT2 RWB (993)            Hyena-Kerfuffle (sketchfab.com/Hyena-Kerfuffle), orijinali autoNgraphic — CC BY 4.0
+911 Carrera 4S (991)         Karol Miklas (sketchfab.com/karolmiklas) — CC BY-SA 4.0
+911 GT3 RS (991)             ChevroletSS (sketchfab.com/ChevroletSS) — CC BY 4.0
+911 GT3 RS (992)             musiss (sketchfab.com/musiss) — CC BY 4.0
+911 GT3 RS Manthey           HYPR:IMPS 3D (sketchfab.com/HYPRIMPS3D) — CC BY 4.0
+911 GT3 R Rennsport          Ddiaz Design (sketchfab.com/ddiaz-design) — CC BY-NC-SA 4.0 (ticari olmayan kullanım)
+911 GT3 RS Weissach          kaynak ve lisans bilgisi yok
+911 GT3 R Rennsport (yarış)  vecarz.com — kaynak ve lisans bilgisi yok
+
+Son iki modeli başkalarıyla paylaşacaksan lisansını doğrula ya da paketten çıkar.
+Porsche, 911 ve araç tasarımlarının hakları Porsche AG'ye aittir.
