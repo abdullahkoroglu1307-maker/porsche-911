@@ -3270,7 +3270,7 @@ const WP_STUDIO = {
       const side = new THREE.SpotLight('#a8c0c6', 18, 14, 0.6, 1, 1.5); side.position.set(-5, 2.2, 3); side.target.position.set(0, 0.6, 0); G.add(side, side.target);
       const red = new THREE.PointLight('#ff2020', 2.5, 5, 2); red.position.copy(stP([0, 0.7, -3.2])); G.add(red);
       S.env = stEnvStudio([['#cfe0e4', 0.9, 6, 4, [0, 6, 0], [0, 0, 0]], ['#8aa4aa', 0.3, 20, 4, [0, 2, -10]], ['#8aa4aa', 0.25, 20, 4, [-10, 2, 0]]], '#0d1314');
-      S.fog = new THREE.FogExp2('#182023', 0.045); S.exposure = 1.0; S.vig = 0.5; S.grain = 0.03; S.envI = 0.8;
+      S.fog = new THREE.FogExp2('#182023', 0.045); S.exposure = 1.0; S.vig = 0.5; S.grain = 0; S.envI = 0.8;
       stSmoke(G, S, 10, [7, 1.4, 12, 6], '#9fb3b8', 0.12);
       stDust(G, S, 220, [10, 4, 10], '#c9d8dc', 0.02);
       return G;
@@ -3299,7 +3299,7 @@ const WP_STUDIO = {
       const k1 = new THREE.SpotLight('#ffffff', 34, 16, 0.9, 1, 1.2); k1.position.set(0, 7, 1); k1.target.position.set(0, 0, 0); k1.castShadow = false; G.add(k1, k1.target);
       const k2 = new THREE.SpotLight('#ffffff', 10, 16, 0.8, 1, 1.4); k2.position.set(-5, 2.5, 4); k2.target.position.set(0, 0.5, 0); G.add(k2, k2.target);
       S.env = stEnvStudio([['#ffffff', 2.0, 7, 7, [0, 6, 0], [0, 0, 0]], ['#ffffff', 0.9, 5, 2, [-7, 2, 3]], ['#' + bgc.getHexString(), 0.9, 30, 6, [0, 2, -12]], ['#' + bgc.getHexString(), 0.9, 30, 6, [0, 2, 12]]], '#' + low.getHexString());
-      S.fog = new THREE.Fog('#' + low.getHexString(), 22, 60); S.exposure = 1.0; S.vig = 0.3; S.grain = 0.015; S.envI = 1.0; S.shadow = 1.2;
+      S.fog = new THREE.Fog('#' + low.getHexString(), 22, 60); S.exposure = 1.0; S.vig = 0.3; S.grain = 0; S.envI = 1.0; S.shadow = 1.2;
       return G;
     },
     update() { wp.lampH = 0.6; wp.lampT = 0.6; } }),
@@ -3339,7 +3339,7 @@ const WP_STUDIO = {
       const key = new THREE.SpotLight('#ffffff', 3, 6, 0.6, 1, 1.4); key.position.copy(wc).add(new THREE.Vector3(S.side * 1.2, 2.4, -0.8)); key.target.position.copy(wc); G.add(key, key.target);
       S.heat = new THREE.PointLight('#ff3800', 0, 1.4, 2); S.heat.position.copy(wc).add(new THREE.Vector3(S.side * 0.08, 0, 0)); G.add(S.heat);
       S.env = stEnvStudio([['#ffffff', 0.8, 3, 0.4, [S.side * 3, 3, 0]], ['#ffffff', 0.3, 0.4, 3, [S.side * 3, 0.4, 2]]], '#000000');
-      S.fog = null; S.exposure = 1.0; S.vig = 0.55; S.grain = 0.02; S.envI = 0.9;
+      S.fog = null; S.exposure = 1.0; S.vig = 0.55; S.grain = 0; S.envI = 0.9;
       // straight-on, the wheel fills the width of the screen
       S.cam = { brake: true };
       return G;
@@ -3376,7 +3376,7 @@ const WP_STUDIO = {
       for (const [x, z] of [[-4, -6], [4, -6], [0, 7]]) { const sp = new THREE.SpotLight('#ff1a28', 22, 16, 0.6, 1, 1.4); sp.position.set(x, 2.6, z); sp.target.position.set(0, 0.6, 0); G.add(sp, sp.target); }
       const top = new THREE.SpotLight('#ffe6e6', 22, 10, 0.55, 1, 1.3); top.position.set(0, 6, 0); top.target.position.set(0, 0, 0); G.add(top, top.target);
       S.env = stEnvStudio([['#ff1a28', 2.0, 24, 8, [0, 3, -10]], ['#ff1a28', 1.4, 24, 8, [0, 3, 10]], ['#ffffff', 1.4, 5, 5, [0, 6, 0], [0, 0, 0]]], '#050001');
-      S.noCS = true; S.fog = new THREE.FogExp2('#3a0006', 0.03); S.exposure = 0.9; S.vig = 0.55; S.grain = 0.025; S.envI = 1.0;
+      S.noCS = true; S.fog = new THREE.FogExp2('#3a0006', 0.03); S.exposure = 0.9; S.vig = 0.55; S.grain = 0; S.envI = 1.0;
       stDust(G, S, 160, [9, 4, 9], '#ff9aa0', 0.02);
       return G;
     } }),
@@ -3412,7 +3412,7 @@ const WP_STUDIO = {
       stLaser(G, [[[-9, 0.95, -7.96], [9, 0.95, -7.96]], [[-8.96, 0.95, -8], [-8.96, 0.95, 8]], [[8.96, 0.95, -8], [8.96, 0.95, 8]], [[-9, 0.95, 7.96], [9, 0.95, 7.96]]], '#ff1424', 5);
       const rl = new THREE.SpotLight('#ff1424', 6, 10, 0.9, 1, 1.5); rl.position.set(0, 0.6, -7.5); rl.target.position.set(0, 0.6, 0); G.add(rl, rl.target);
       S.env = stEnvStudio([['#ffffff', 2.4, 2.2, 1.6, [0, 7, 0.6], [0, 0, 0.6]], ['#ff1424', 1.2, 36, 0.1, [0, 0.55, -8]], ['#ff1424', 1.0, 36, 0.1, [0, 0.55, 8]], ['#5a5c62', 0.25, 30, 7, [0, 3.5, -8]]], '#141416');
-      S.maxD = 6.4; S.fog = new THREE.FogExp2('#1a1b1e', 0.028); S.exposure = 1.0; S.vig = 0.5; S.grain = 0.03; S.envI = 0.9;
+      S.maxD = 6.4; S.fog = new THREE.FogExp2('#1a1b1e', 0.028); S.exposure = 1.0; S.vig = 0.5; S.grain = 0; S.envI = 0.9;
       for (const x of [-6, -2, 2, 6]) { const ww = new THREE.SpotLight('#dfe3ea', 22, 9, 0.55, 1, 1.3); ww.position.set(x, 6.6, -6.6); ww.target.position.set(x, 1.5, -8); G.add(ww, ww.target); }
       for (const z of [-4, 0, 4]) for (const sx of [-1, 1]) { const ww = new THREE.SpotLight('#dfe3ea', 12, 9, 0.55, 1, 1.3); ww.position.set(sx * 7.6, 6.6, z); ww.target.position.set(sx * 9, 1.5, z); G.add(ww, ww.target); }
       stSmoke(G, S, 10, [7, 1.6, 12, 8], '#a9adb6', 0.12);
@@ -3425,12 +3425,11 @@ const WP_STUDIO = {
       stInitRect(); const G = new THREE.Group();
       G.add(wpSky(['#010102', '#030304', '#010102']));
       stFloor(G, S, { color: '#020203', rough: 0.55, reflect: 0.55, fade: 6.5, blur: 0.0035 });
-      stContact(G);
       S.bar = new THREE.RectAreaLight('#ffffff', 0, 3.2, 0.5); S.bar.rotation.x = -Math.PI / 2; G.add(S.bar);
       S.fill = new THREE.RectAreaLight('#dfe6ff', 0, 5, 3); S.fill.position.set(-2.5, 3.2, 1.5); S.fill.lookAt(0, 0.4, 0); G.add(S.fill);
       const rim = new THREE.SpotLight('#9fb4ff', 18, 14, 0.5, 0.8, 1.5); rim.position.set(1.5, 3.2, -6); rim.target.position.set(0, 0.5, 0); G.add(rim, rim.target);
       S.env = stEnvStudio([['#ffffff', 1.4, 8, 0.25, [0, 5, 0], [0, 0, 0]], ['#8090b0', 0.35, 0.3, 4, [-6, 1.5, 0]], ['#8090b0', 0.35, 0.3, 4, [6, 1.5, 0]]]);
-      S.fog = new THREE.FogExp2('#020203', 0.045); S.exposure = 1.1; S.vig = 0.55; S.grain = 0.02; S.envI = 0.9;
+      S.fog = new THREE.FogExp2('#020203', 0.045); S.exposure = 1.1; S.vig = 0.55; S.grain = 0; S.envI = 0.9;
       stDust(G, S, 260, [10, 4, 10], '#cfd6e6', 0.025);
       S.cam = { p: [-3.7, 0.72, -4.7], l: [0, 0.62, 0.15], fov: 33, drift: [0.22, 0.04, 0.16] };
       return G;
@@ -3479,7 +3478,7 @@ const WP_STUDIO = {
       const top = new THREE.SpotLight('#e8ecff', 26, 10, 0.5, 1, 1.3); top.position.set(0, 6.5, -0.5); top.target.position.set(0, 0, 0); G.add(top, top.target);
       S.back = new THREE.PointLight('#ffffff', 0, 1.6, 2); G.add(S.back); // light inside the arch so the spokes glow (wheel close-up)
       S.env = stEnvStudio([['#ff1c2a', 1.8, 30, 8, [0, 4, -11]], ['#ff1c2a', 1.2, 30, 8, [0, 4, 11]], ['#ffffff', 1.3, 4, 4, [0, 6.5, 0], [0, 0, 0]]], '#040001');
-      S.maxD = 8.5; S.noCS = true; S.fog = new THREE.FogExp2('#200003', 0.025); S.exposure = 0.95; S.vig = 0.6; S.grain = 0.025; S.envI = 1.0;
+      S.maxD = 8.5; S.noCS = true; S.fog = new THREE.FogExp2('#200003', 0.025); S.exposure = 0.95; S.vig = 0.6; S.grain = 0; S.envI = 1.0;
       S.wFL = stAnchors().A.wheelFL;
       return G;
     },
@@ -3530,7 +3529,7 @@ const WP_STUDIO = {
       const sun = new THREE.DirectionalLight('#dfe6ee', 1.2); sun.position.set(-3, 8, 4); G.add(sun);
       const sky = new THREE.HemisphereLight('#c9d1da', '#2a2c30', 0.9); G.add(sky);
       S.env = stEnvStudio([['#e8edf2', 1.4, 40, 40, [0, 12, 0], [0, 0, 0]], ['#9aa0a6', 0.6, 40, 8, [0, 3, -16]], ['#9aa0a6', 0.6, 40, 8, [0, 3, 16]]], '#6a6e73');
-      S.noCS = true; S.fog = new THREE.FogExp2('#8a8f95', 0.04); S.exposure = 0.95; S.vig = 0.35; S.grain = 0.02; S.envI = 1.1;
+      S.noCS = true; S.fog = new THREE.FogExp2('#8a8f95', 0.04); S.exposure = 0.95; S.vig = 0.35; S.grain = 0; S.envI = 1.1;
       // raindrops on the paint (clear coat bumps), removed again when leaving
       const drops = wpCanvasTex(512, 512, (x, w, h) => {
         x.fillStyle = 'rgb(128,128,255)'; x.fillRect(0, 0, w, h); const r = mulberry(23);
@@ -3838,7 +3837,7 @@ async function wpRecord(onProg) {
   // Full HD first; fall back to 720 only if this phone's encoder refuses the size
   for (const w of [window.__wpW || 1080, 720]) { W = w; H = Math.round(W * shh / sw / 2) * 2; VW = DEPTH ? W + W / 2 : W; cfgE = await wpEncoderConfig(VW, H); if (cfgE) break; }
   wp.recDepth = DEPTH;
-  const fps = def.plate ? (def.plate.fps || 30) : (window.__wpFps || 30), sub = window.__wpSub || 2, N = Math.round(def.dur * fps);
+  const fps = def.plate ? (def.plate.fps || 30) : (window.__wpFps || 30), sub = window.__wpSub || 1, N = Math.round(def.dur * fps);
   if (!cfgE) throw new Error('Bu cihaz video kodlamayı desteklemiyor');
   const { Muxer, ArrayBufferTarget } = await import(window.GARAJ_MUXER_URL || 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs');
   const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: VW, height: H, frameRate: fps }, fastStart: 'in-memory' });
@@ -3848,10 +3847,13 @@ async function wpRecord(onProg) {
   // render at W x H off the visible canvas size; the user sees a still while it records
   const cvEl = renderer.domElement;
   const keepDpr = renderer.getPixelRatio();
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  composer?.setSize(W, H); if (maskRT) { maskRT.setSize(W / 2, H / 2); bloomComposer.setSize(W / 2, H / 2); }
+  // render 1.5x larger and scale down: clean anti-aliased edges, no stair-steps or shimmering pixels
+  const SS = window.__wpSS || 1.5, RW = Math.round(W * SS / 2) * 2, RH = Math.round(H * SS / 2) * 2;
+  renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
+  composer?.setSize(RW, RH); if (maskRT) { maskRT.setSize(RW / 2, RH / 2); bloomComposer.setSize(RW / 2, RH / 2); }
   camera.aspect = W / H;
   const acc = document.createElement('canvas'); acc.width = VW; acc.height = H; const ax = acc.getContext('2d');
+  ax.imageSmoothingEnabled = true; ax.imageSmoothingQuality = 'high';
   // depth layout: colour on the left (W x H), car silhouette at half size in the top right (W/2 x H/2)
   const matte = (tt) => { if (!DEPTH) return; wpApply(tt, W / H); updateVisuals(0.0001, false); const c = wpMatteCanvas(W / 2, H / 2, false); ax.globalAlpha = 1; ax.drawImage(c, W, 0); };
   if (DEPTH) { ax.fillStyle = '#000'; ax.fillRect(W, 0, W / 2, H); }
@@ -3871,14 +3873,14 @@ async function wpRecord(onProg) {
           // loop point: blend only the two video frames, then draw the car once on top (no double car)
           const S2 = wp.S, carVis = car.root.visible;
           car.root.visible = false; CS.group.visible = false; if (S2.refl) S2.refl.visible = false;
-          await renderAt(t + L); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0);
-          await renderAt(t); ax.globalAlpha = t / X; ax.drawImage(cvEl, 0, 0); ax.globalAlpha = 1;
+          await renderAt(t + L); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0, W, H);
+          await renderAt(t); ax.globalAlpha = t / X; ax.drawImage(cvEl, 0, 0, W, H); ax.globalAlpha = 1;
           car.root.visible = carVis; CS.group.visible = true; if (S2.refl) S2.refl.visible = true;
           S2.bg.visible = false; const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.setClearColor(0x000000, 0);
-          wpApply(t, W / H); updateVisuals(0.0001, false); renderFrame(); ax.drawImage(cvEl, 0, 0);
+          wpApply(t, W / H); updateVisuals(0.0001, false); renderFrame(); ax.drawImage(cvEl, 0, 0, W, H);
           S2.bg.visible = true; renderer.setClearColor(cc, ca);
         }
-        else { await renderAt(t); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0); }
+        else { await renderAt(t); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0, W, H); }
         matte(t);
         const vf = new VideoFrame(acc, { timestamp: Math.round(f * 1e6 / F), duration: Math.round(1e6 / F) });
         enc2.encode(vf, { keyFrame: f % F === 0 }); vf.close();
@@ -3894,7 +3896,7 @@ async function wpRecord(onProg) {
       for (let s = 0; s < sub; s++) {
         wpApply((f + (s + 0.5) / sub - 0.5) / fps, W / H);
         updateVisuals(0.0001, false); renderFrame();
-        ax.globalAlpha = 1 / (s + 1); ax.drawImage(cvEl, 0, 0);
+        ax.globalAlpha = 1 / (s + 1); ax.drawImage(cvEl, 0, 0, W, H);
       }
       ax.globalAlpha = 1;
       matte(f / fps);
