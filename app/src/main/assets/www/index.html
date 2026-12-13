@@ -169,18 +169,23 @@ html[data-dock=off] #dock{display:none}
 
 <script>window.GARAJ_THREE_URL="./lib/three/";</script>
 <script>window.GARAJ_BUNDLED=[{"id": "t930", "name": "911 Turbo (930)", "gen": "g", "author": "Lionsharp Studios (https://sketchfab.com/lionsharp)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 9214340, "url": "models/t930.glb"}, {"id": "gt2rwb-993", "name": "911 GT2 RWB (993)", "gen": "993", "author": "Hyena-Kerfuffle (https://sketchfab.com/Hyena-Kerfuffle)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 7036180, "url": "models/gt2rwb-993.glb"}, {"id": "carrera4s-991", "name": "911 Carrera 4S (991)", "gen": "991", "author": "Karol Miklas (https://sketchfab.com/karolmiklas)", "license": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)", "bytes": 13776264, "url": "models/carrera4s-991.glb"}, {"id": "gt3rs-991", "name": "911 GT3 RS (991)", "gen": "991", "author": "ChevroletSS (https://sketchfab.com/ChevroletSS)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 7016212, "url": "models/gt3rs-991.glb"}, {"id": "gt3rs-992", "name": "911 GT3 RS (992)", "gen": "992", "author": "musiss (https://sketchfab.com/musiss)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 14861888, "url": "models/gt3rs-992.glb"}, {"id": "gt3rs-weissach", "name": "911 GT3 RS Weissach", "gen": "992", "author": "", "license": "", "bytes": 26293656, "url": "models/gt3rs-weissach.glb"}, {"id": "gt3rs-manthey", "name": "911 GT3 RS Manthey", "gen": "992", "author": "HYPR:IMPS 3D (https://sketchfab.com/HYPRIMPS3D)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 28379328, "url": "models/gt3rs-manthey.glb"}, {"id": "gt3r-rennsport", "name": "911 GT3 R Rennsport", "gen": "992", "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)", "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)", "bytes": 11904104, "url": "models/gt3r-rennsport.glb"}, {"id": "gt3r-rennsport-ac", "name": "911 GT3 R Rennsport (yarış kaplamalı)", "gen": "992", "author": "", "license": "", "bytes": 23831840, "url": "models/gt3r-rennsport-ac.glb"}];window.GARAJ_DEFAULT_MODEL="gt3rs-weissach";</script>
-<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
+<script>(function(){var cdn=/cdn=1/.test(location.search),b=cdn?'https://cdn.jsdelivr.net/npm/three@0.170.0/':'./lib/three/';if(cdn)window.GARAJ_THREE_URL=b;var s=document.createElement('script');s.type='importmap';s.textContent=JSON.stringify({imports:{three:b+'build/three.module.js','three/addons/':b+'examples/jsm/'}});document.currentScript.after(s);})();</script>
 <script>
   if (innerWidth >= 1000) document.documentElement.classList.add('wide');
   // start screen progress: every stage reports here, errors are shown instead of an endless wait
   window.__boot = function (pct, txt) { var b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return; if (pct != null) { var v = Math.max(window.__bootPct || 0, pct); window.__bootPct = v; document.getElementById('bootBar').style.width = v + '%'; document.getElementById('bootPct').textContent = '%' + Math.round(v); } if (txt) document.getElementById('bootTxt').textContent = txt; window.__bootAt = Date.now(); };
   window.__bootFail = function (msg) { var b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return; document.getElementById('bootTxt').textContent = 'Açılamadı: ' + msg; var r = document.getElementById('bootRetry'); r.hidden = false; r.onclick = function () { location.reload(); }; };
   window.__boot(4, 'Garaj açılıyor…');
+  window.__engineFail = function () {
+    if (location.protocol === 'https:' && !/cdn=1/.test(location.search) && window.GARAJ_THREE_URL) { location.replace(location.pathname + '?cdn=1'); return; }
+    window.__bootFail('3D motoru yüklenemedi');
+  };
+  setTimeout(function () { if ((window.__bootPct || 0) < 14) window.__engineFail(); }, 15000);
   setInterval(function () { var b = document.getElementById('boot'); if (b && !b.classList.contains('gone') && Date.now() - (window.__bootAt || 0) > 45000) window.__bootFail('çok uzun sürdü (son adım: ' + document.getElementById('bootTxt').textContent + ')'); }, 5000);
   window.addEventListener('error', function (e) { window.__bootFail(e.message || 'bilinmeyen hata'); });
   window.addEventListener('unhandledrejection', function (e) { window.__bootFail((e.reason && e.reason.message) || String(e.reason)); });
 </script>
-<script type="module">
+<script type="module" onerror="window.__engineFail && window.__engineFail()">
 // 911 kuşakları ve fabrika renkleri (ekran rengi değerleri yaklaşıktır)
 const GENS = [
   { id: 'ur', name: 'Ur-911 (F-Serisi)', years: '1964–1973', cooling: 'Hava soğutmalı', engine: '2.0–2.7 L boxer 6', power: '110–210 PS',

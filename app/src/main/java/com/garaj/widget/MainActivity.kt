@@ -31,8 +31,13 @@ class MainActivity : Activity() {
         setContentView(web)
         web.setBackgroundColor(0xFF0B0C0E.toInt())
 
+        // APK içindeki dosyalar; türü açıkça verilir (modül betikleri doğru tür olmadan çalışmaz)
         val loader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/assets/") { path ->
+                try {
+                    WebResourceResponse(mimeOf(path), if (mimeOf(path).startsWith("text/")) "utf-8" else null, assets.open(path))
+                } catch (e: Exception) { null }
+            }
             .build()
 
         with(web.settings) {
@@ -115,6 +120,20 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    private fun mimeOf(path: String): String = when (path.substringAfterLast('.', "").lowercase()) {
+        "html", "htm" -> "text/html"
+        "js", "mjs" -> "text/javascript"
+        "css" -> "text/css"
+        "json" -> "application/json"
+        "wasm" -> "application/wasm"
+        "glb" -> "model/gltf-binary"
+        "webp" -> "image/webp"
+        "png" -> "image/png"
+        "jpg", "jpeg" -> "image/jpeg"
+        "svg" -> "image/svg+xml"
+        else -> "application/octet-stream"
     }
 
     companion object { private const val REQ_FILE = 42 }
