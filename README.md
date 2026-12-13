@@ -1,3 +1,9 @@
+# Garaj 911
+
+**APK indir (her zaman son sürüm):** https://github.com/abdullahkoroglu1307-maker/porsche-911/releases/latest/download/Garaj911.apk
+
+Her `main` güncellemesinde GitHub Actions APK’yı yeniden derler ve bu bağlantıya koyar.
+
 # Garaj 911 — Android
 
 Tam ekran 3D uygulama + ana ekran / kilit ekranı widget'ı.
