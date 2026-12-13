@@ -101,7 +101,7 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun frameSig(): String = FrameStore.sig(applicationContext)
+        fun frameSig(): String = FrameStore.sigOrDefault(applicationContext)
 
         @JavascriptInterface
         fun setWallpaper() {

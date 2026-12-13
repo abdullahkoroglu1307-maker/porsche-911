@@ -11,7 +11,7 @@ import android.view.View
 import android.widget.RemoteViews
 
 /**
- * Kontrol widget'ı: araba + alt şerit (döndür, farlar, dörtlüler, yakınlaştır, döndür).
+ * Kontrol widget'ı: araba + alt şerit (döndür, farlar, dörtlüler, kendi kendine dönme, yakınlaştır, döndür).
  * Dörtlüler açıkken iki kare (normal / amber) ViewFlipper ile yanıp söner; telefon bunu kendi
  * oynattığı için pil harcamaz.
  */
@@ -33,6 +33,7 @@ class CarWidgetProvider : AppWidgetProvider() {
             ACTION_LEFT -> WidgetState.rotate(context, -1)
             ACTION_RIGHT -> WidgetState.rotate(context, 1)
             ACTION_ZOOM -> WidgetState.cycleZoom(context)
+            ACTION_SPIN -> WidgetState.toggle(context, "spin")
             else -> return
         }
         refreshAll(context)
@@ -44,6 +45,7 @@ class CarWidgetProvider : AppWidgetProvider() {
         const val ACTION_LEFT = "com.garaj.widget.LEFT"
         const val ACTION_RIGHT = "com.garaj.widget.RIGHT"
         const val ACTION_ZOOM = "com.garaj.widget.ZOOM"
+        const val ACTION_SPIN = "com.garaj.widget.SPIN"
 
         fun refreshAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
@@ -51,43 +53,69 @@ class CarWidgetProvider : AppWidgetProvider() {
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, MiniWidgetProvider::class.java))) MiniWidgetProvider.update(ctx, mgr, id)
         }
 
-        /** Arabayı (ve dörtlü açıksa yanıp sönen ikinci kareyi) yerleştirir. */
-        fun fillCar(ctx: Context, rv: RemoteViews, maxWidth: Int) {
+        private val SPIN_IDS = intArrayOf(R.id.s0, R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5, R.id.s6, R.id.s7, R.id.s8, R.id.s9, R.id.s10, R.id.s11)
+
+        /**
+         * Arabayı yerleştirir. Görüntüler dosya adresiyle verilir (FrameProvider), bitmap gönderilmez.
+         * Dönme açıkken 12 açı ViewFlipper ile sırayla gösterilir: araba widget'ta kendi kendine döner.
+         * Dörtlü açıkken amber kare ile normal kare dönüşümlü gösterilir.
+         */
+        fun fillCar(ctx: Context, rv: RemoteViews) {
+            val n = FrameStore.count(ctx)
             val i = WidgetState.angle(ctx)
-            val zoom = WidgetState.ZOOMS[WidgetState.zoom(ctx)]
-            val a = FrameStore.load(ctx, FrameStore.widgetName(i, WidgetState.stateKey(ctx, false)), maxWidth)
-            if (a == null) {
-                rv.setViewVisibility(R.id.still, View.GONE); rv.setViewVisibility(R.id.flipper, View.GONE)
-                rv.setViewVisibility(R.id.empty, View.VISIBLE); return
+            val z = WidgetState.zoom(ctx)
+            val hz = WidgetState.hazards(ctx)
+            val base = WidgetState.stateKey(ctx, false)
+            val blink = WidgetState.stateKey(ctx, true)
+            val first = FrameStore.widgetName(i, base)
+            for (v in intArrayOf(R.id.still, R.id.flipper, R.id.spin, R.id.empty)) rv.setViewVisibility(v, View.GONE)
+            if (FrameStore.file(ctx, first) == null) { rv.setViewVisibility(R.id.empty, View.VISIBLE); return }
+            fun u(name: String) = FrameProvider.uri(ctx, name, z)
+            when {
+                WidgetState.spin(ctx) -> {
+                    rv.setViewVisibility(R.id.spin, View.VISIBLE)
+                    for (k in SPIN_IDS.indices) {
+                        val idx = (i + k) % n
+                        val st = if (hz && k % 2 == 1) blink else base
+                        rv.setImageViewUri(SPIN_IDS[k], u(FrameStore.widgetName(idx, st)))
+                    }
+                }
+                hz -> {
+                    rv.setViewVisibility(R.id.flipper, View.VISIBLE)
+                    rv.setImageViewUri(R.id.f0, u(first))
+                    rv.setImageViewUri(R.id.f1, u(FrameStore.widgetName(i, blink)))
+                }
+                else -> {
+                    rv.setViewVisibility(R.id.still, View.VISIBLE)
+                    rv.setImageViewUri(R.id.still, u(first))
+                }
             }
-            rv.setViewVisibility(R.id.empty, View.GONE)
-            if (WidgetState.hazards(ctx)) {
-                val b = FrameStore.load(ctx, FrameStore.widgetName(i, WidgetState.stateKey(ctx, true)), maxWidth) ?: a
-                rv.setViewVisibility(R.id.still, View.GONE); rv.setViewVisibility(R.id.flipper, View.VISIBLE)
-                rv.setImageViewBitmap(R.id.f0, FrameStore.zoomed(a, zoom))
-                rv.setImageViewBitmap(R.id.f1, FrameStore.zoomed(b, zoom))
-            } else {
-                rv.setViewVisibility(R.id.flipper, View.GONE); rv.setViewVisibility(R.id.still, View.VISIBLE)
-                rv.setImageViewBitmap(R.id.still, FrameStore.zoomed(a, zoom))
-            }
+        }
+
+        fun statusText(ctx: Context): String {
+            val parts = mutableListOf<String>()
+            if (WidgetState.lights(ctx)) parts += "Farlar açık"
+            if (WidgetState.hazards(ctx)) parts += "Dörtlüler"
+            if (WidgetState.spin(ctx)) parts += "Dönüyor"
+            return if (parts.isEmpty()) "Park halinde" else parts.joinToString("  ·  ")
         }
 
         fun pi(ctx: Context, cls: Class<*>, action: String, req: Int): PendingIntent =
             PendingIntent.getBroadcast(ctx, req, Intent(ctx, cls).setAction(action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
-            val opts = mgr.getAppWidgetOptions(id)
-            val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 300)
-            val px = (wDp * ctx.resources.displayMetrics.density).toInt().coerceIn(300, 900)
             val rv = RemoteViews(ctx.packageName, R.layout.widget_car)
-            fillCar(ctx, rv, px)
+            fillCar(ctx, rv)
             rv.setTextViewText(R.id.title, FrameStore.modelName(ctx))
+            rv.setTextViewText(R.id.status, statusText(ctx))
             val c = CarWidgetProvider::class.java
             rv.setOnClickPendingIntent(R.id.btnLeft, pi(ctx, c, ACTION_LEFT, 1))
             rv.setOnClickPendingIntent(R.id.btnRight, pi(ctx, c, ACTION_RIGHT, 2))
             rv.setOnClickPendingIntent(R.id.btnLights, pi(ctx, c, ACTION_LIGHTS, 3))
             rv.setOnClickPendingIntent(R.id.btnHazard, pi(ctx, c, ACTION_HAZARDS, 4))
             rv.setOnClickPendingIntent(R.id.btnZoom, pi(ctx, c, ACTION_ZOOM, 5))
+            rv.setOnClickPendingIntent(R.id.btnSpin, pi(ctx, c, ACTION_SPIN, 6))
+            rv.setInt(R.id.btnSpin, "setBackgroundResource", if (WidgetState.spin(ctx)) R.drawable.btn_on else R.drawable.btn_off)
             rv.setInt(R.id.btnLights, "setBackgroundResource", if (WidgetState.lights(ctx)) R.drawable.btn_on else R.drawable.btn_off)
             rv.setInt(R.id.btnHazard, "setBackgroundResource", if (WidgetState.hazards(ctx)) R.drawable.btn_hz else R.drawable.btn_off)
             rv.setInt(R.id.btnZoom, "setBackgroundResource", if (WidgetState.zoom(ctx) > 0) R.drawable.btn_on else R.drawable.btn_off)

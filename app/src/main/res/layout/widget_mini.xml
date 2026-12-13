@@ -1,27 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mini widget: arka plansız, sadece araba. Sol / sağ yarıya dokununca araba döner. -->
+<!-- Mini widget: arka plansız, sadece araba. Sol kenar: sola döndür, orta: kendi kendine dön / dur, sağ kenar: sağa döndür. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/carArea"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ImageView
-        android:id="@+id/still"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/car"
-        android:scaleType="fitCenter" />
+        <ImageView
+            android:id="@+id/still"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/car"
+            android:scaleType="fitCenter" />
 
-    <ViewFlipper
-        android:id="@+id/flipper"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:autoStart="true"
-        android:flipInterval="520"
-        android:visibility="gone">
-        <ImageView android:id="@+id/f0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
-        <ImageView android:id="@+id/f1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
-    </ViewFlipper>
+        <ViewFlipper
+            android:id="@+id/flipper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoStart="true"
+            android:flipInterval="520"
+            android:visibility="gone">
+            <ImageView android:id="@+id/f0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/f1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+        </ViewFlipper>
+
+        <ViewFlipper
+            android:id="@+id/spin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoStart="true"
+            android:flipInterval="210"
+            android:visibility="gone">
+            <ImageView android:id="@+id/s0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s2" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s3" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s4" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s5" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s6" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s7" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s8" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s9" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s10" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s11" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+        </ViewFlipper>
 
     <TextView
         android:id="@+id/empty"
@@ -38,6 +59,7 @@
         android:layout_height="match_parent"
         android:orientation="horizontal">
         <FrameLayout android:id="@+id/tapL" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="@string/rotate_left" />
+        <FrameLayout android:id="@+id/tapC" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.2" android:contentDescription="@string/spin" />
         <FrameLayout android:id="@+id/tapR" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="@string/rotate_right" />
     </LinearLayout>
 </FrameLayout>

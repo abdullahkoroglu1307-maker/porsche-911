@@ -12,11 +12,12 @@
     <string name="hazards">Dörtlüler</string>
     <string name="doors">Kapılar</string>
     <string name="widget_mini_name">Garaj 911 mini</string>
-    <string name="widget_mini_desc">Sadece araba, arka plansız. Sol ya da sağ yarısına dokununca araba döner. İstediğin boyuta getirebilirsin.</string>
+    <string name="widget_mini_desc">Sadece araba, arka plansız. Kenarlarına dokununca araba döner, ortasına dokununca kendi kendine döner. İstediğin boyuta getirebilirsin.</string>
     <string name="widget_empty_short">Uygulamayı bir kez aç</string>
     <string name="rotate_left">Sola döndür</string>
     <string name="rotate_right">Sağa döndür</string>
     <string name="zoom">Yakınlaştır</string>
     <string name="wallpaper_name">Garaj 911 kilit ekranı</string>
     <string name="wallpaper_desc">Araban kilit ekranında, saatin altında yavaşça döner.</string>
+    <string name="spin">Kendi kendine dön</string>
 </resources>

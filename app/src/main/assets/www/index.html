@@ -138,7 +138,13 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 #boot div{text-align:center}
 #boot h2{font:700 40px Saira,sans-serif;margin:0}
 #boot p{color:var(--mut);margin:8px 0 0}
-#boot i{display:block;width:140px;height:3px;margin:18px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,#c4161c,transparent);background-size:200% 100%;animation:sweep 1.2s linear infinite}
+#boot .bbar{width:min(260px,70vw);margin:20px auto 0}
+.bbar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.bbar b{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#8e0f14,#d5001c);transition:width .25s ease}
+#boot small{display:block;margin-top:8px;color:var(--mut);font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+#bootRetry{margin-top:16px;padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:600 14px Inter,sans-serif}
+#wfPill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);z-index:9;padding:9px 14px 10px;border-radius:14px;background:rgba(16,17,20,.86);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);color:#fff;font:500 12px Inter,sans-serif;min-width:260px;max-width:90vw;text-align:center;white-space:nowrap}
+#wfPill .bbar{margin-top:7px}
 @keyframes sweep{from{background-position:100% 0}to{background-position:-100% 0}}
 #mload{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:14px 20px;font:600 15px Saira,sans-serif;display:none;z-index:6}
 body.loading-model #mload{display:block}
@@ -158,15 +164,21 @@ html[data-dock=off] #dock{display:none}
 <div id="mload" aria-live="polite">Model yükleniyor…</div>
 <button id="exitWidget" aria-label="Widget görünümünden çık"></button>
 <input type="file" id="fileIn" accept=".glb,.gltf,model/gltf-binary" hidden>
-<div id="boot"><div><h2>GARAJ 911</h2><p>Garaj ışıkları yanıyor…</p><i></i></div></div>
+<div id="boot"><div><h2>GARAJ 911</h2><p id="bootTxt">Garaj açılıyor…</p><div class="bbar"><b id="bootBar"></b></div><small id="bootPct">%0</small><button id="bootRetry" hidden>Tekrar dene</button></div></div>
+<div id="wfPill" hidden><span id="wfTxt">Widget güncelleniyor</span><div class="bbar"><b id="wfBar"></b></div></div>
 
 <script>window.GARAJ_THREE_URL="./lib/three/";</script>
-<script>window.GARAJ_BUNDLED=[{"id": "t930", "name": "911 Turbo (930)", "gen": "g", "author": "Lionsharp Studios (https://sketchfab.com/lionsharp)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/t930.glb"}, {"id": "gt2rwb-993", "name": "911 GT2 RWB (993)", "gen": "993", "author": "Hyena-Kerfuffle (https://sketchfab.com/Hyena-Kerfuffle)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt2rwb-993.glb"}, {"id": "carrera4s-991", "name": "911 Carrera 4S (991)", "gen": "991", "author": "Karol Miklas (https://sketchfab.com/karolmiklas)", "license": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)", "url": "models/carrera4s-991.glb"}, {"id": "gt3rs-991", "name": "911 GT3 RS (991)", "gen": "991", "author": "ChevroletSS (https://sketchfab.com/ChevroletSS)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt3rs-991.glb"}, {"id": "gt3rs-992", "name": "911 GT3 RS (992)", "gen": "992", "author": "musiss (https://sketchfab.com/musiss)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt3rs-992.glb"}, {"id": "gt3rs-weissach", "name": "911 GT3 RS Weissach", "gen": "992", "author": "", "license": "", "url": "models/gt3rs-weissach.glb"}, {"id": "gt3rs-manthey", "name": "911 GT3 RS Manthey", "gen": "992", "author": "HYPR:IMPS 3D (https://sketchfab.com/HYPRIMPS3D)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "url": "models/gt3rs-manthey.glb"}, {"id": "gt3r-rennsport", "name": "911 GT3 R Rennsport", "gen": "992", "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)", "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)", "url": "models/gt3r-rennsport.glb"}, {"id": "gt3r-rennsport-ac", "name": "911 GT3 R Rennsport (yarış kaplamalı)", "gen": "992", "author": "", "license": "", "url": "models/gt3r-rennsport-ac.glb"}];window.GARAJ_DEFAULT_MODEL="gt3rs-weissach";</script>
+<script>window.GARAJ_BUNDLED=[{"id": "t930", "name": "911 Turbo (930)", "gen": "g", "author": "Lionsharp Studios (https://sketchfab.com/lionsharp)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 9214340, "url": "models/t930.glb"}, {"id": "gt2rwb-993", "name": "911 GT2 RWB (993)", "gen": "993", "author": "Hyena-Kerfuffle (https://sketchfab.com/Hyena-Kerfuffle)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 7036180, "url": "models/gt2rwb-993.glb"}, {"id": "carrera4s-991", "name": "911 Carrera 4S (991)", "gen": "991", "author": "Karol Miklas (https://sketchfab.com/karolmiklas)", "license": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)", "bytes": 13776264, "url": "models/carrera4s-991.glb"}, {"id": "gt3rs-991", "name": "911 GT3 RS (991)", "gen": "991", "author": "ChevroletSS (https://sketchfab.com/ChevroletSS)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 7016212, "url": "models/gt3rs-991.glb"}, {"id": "gt3rs-992", "name": "911 GT3 RS (992)", "gen": "992", "author": "musiss (https://sketchfab.com/musiss)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 14861888, "url": "models/gt3rs-992.glb"}, {"id": "gt3rs-weissach", "name": "911 GT3 RS Weissach", "gen": "992", "author": "", "license": "", "bytes": 26293656, "url": "models/gt3rs-weissach.glb"}, {"id": "gt3rs-manthey", "name": "911 GT3 RS Manthey", "gen": "992", "author": "HYPR:IMPS 3D (https://sketchfab.com/HYPRIMPS3D)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 28379328, "url": "models/gt3rs-manthey.glb"}, {"id": "gt3r-rennsport", "name": "911 GT3 R Rennsport", "gen": "992", "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)", "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)", "bytes": 11904104, "url": "models/gt3r-rennsport.glb"}, {"id": "gt3r-rennsport-ac", "name": "911 GT3 R Rennsport (yarış kaplamalı)", "gen": "992", "author": "", "license": "", "bytes": 23831840, "url": "models/gt3r-rennsport-ac.glb"}];window.GARAJ_DEFAULT_MODEL="gt3rs-weissach";</script>
 <script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
 <script>
   if (innerWidth >= 1000) document.documentElement.classList.add('wide');
-  setTimeout(function(){ var b=document.getElementById('boot'); if(b && !b.classList.contains('gone')) b.querySelector('p').textContent='3D motoru yükleniyor. İnternet bağlantısı gerekiyor…'; }, 6000);
-  window.addEventListener('error', function(e){ var b=document.getElementById('boot'); if(b && !b.classList.contains('gone')) b.querySelector('p').textContent='Başlatılamadı: ' + (e.message||'bilinmeyen hata'); });
+  // start screen progress: every stage reports here, errors are shown instead of an endless wait
+  window.__boot = function (pct, txt) { var b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return; if (pct != null) { var v = Math.max(window.__bootPct || 0, pct); window.__bootPct = v; document.getElementById('bootBar').style.width = v + '%'; document.getElementById('bootPct').textContent = '%' + Math.round(v); } if (txt) document.getElementById('bootTxt').textContent = txt; window.__bootAt = Date.now(); };
+  window.__bootFail = function (msg) { var b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return; document.getElementById('bootTxt').textContent = 'Açılamadı: ' + msg; var r = document.getElementById('bootRetry'); r.hidden = false; r.onclick = function () { location.reload(); }; };
+  window.__boot(4, 'Garaj açılıyor…');
+  setInterval(function () { var b = document.getElementById('boot'); if (b && !b.classList.contains('gone') && Date.now() - (window.__bootAt || 0) > 45000) window.__bootFail('çok uzun sürdü (son adım: ' + document.getElementById('bootTxt').textContent + ')'); }, 5000);
+  window.addEventListener('error', function (e) { window.__bootFail(e.message || 'bilinmeyen hata'); });
+  window.addEventListener('unhandledrejection', function (e) { window.__bootFail((e.reason && e.reason.message) || String(e.reason)); });
 </script>
 <script type="module">
 // 911 kuşakları ve fabrika renkleri (ekran rengi değerleri yaklaşıktır)
@@ -1650,7 +1662,7 @@ function goCam(i, instant) {
   exitInside();
   camIndex = (i + CAMS.length) % CAMS.length;
   const to = new THREE.Vector3(...CAMS[camIndex][1]);
-  const asp = camera.aspect; if (asp < 1) { const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * asp); const need = 2.75 / Math.tan(hf); const off = to.clone().sub(controls.target); if (off.length() < need) to.copy(controls.target).add(off.setLength(need)); }
+  const asp = camera.aspect; if (asp < 1) { const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * asp); const need = 2.45 / Math.tan(hf); const off = to.clone().sub(controls.target); if (off.length() < need) to.copy(controls.target).add(off.setLength(need)); }
   if (instant) { camera.position.copy(to); controls.update(); return; }
   camTween = { from: camera.position.clone(), to, t: 0 };
 }
@@ -1664,6 +1676,7 @@ async function loadCar() {
     try {
       setLoading(true);
       const buf = await modelBuffer(cfg.slot);
+      window.__boot?.(76, 'Model hazırlanıyor…');
       if (buf) next = await buildImportedCar(cfg.slot, buf);
       else cfg.slot = null;
     } catch (e) { console.error(e); toast('Model açılamadı: ' + (e.message || e)); lastLoadError = String(e.message || e); cfg.slot = null; }
@@ -1673,12 +1686,17 @@ async function loadCar() {
   if (!next) next = buildProceduralCar(cfg.model);
   exitInside();
   if (car) { scene.remove(car.root); car.dispose(); }
-  car = next; scene.add(car.root); tagBloomLayers(car); wake(3); scheduleWidgetFrames(3500);
+  car = next; scene.add(car.root); tagBloomLayers(car); wake(3); scheduleWidgetFrames();
   S.flashUntil = 0;
   buildRig();
   CS.dirty = true;
   applyPaint();
   updateHeader(); renderModelTab(); syncUI();
+  if (firstFrame) { // compile every shader before the first frame, so the start screen never freezes at the end
+    window.__boot?.(86, 'Boya ve ışıklar hazırlanıyor…');
+    try { await renderer.compileAsync(scene, camera); } catch (e) { }
+    window.__boot?.(97, 'Hazır');
+  }
 }
 
 // ------------------------------------------------------------ IndexedDB
@@ -1727,7 +1745,7 @@ async function modelBuffer(id) {
       return u.buffer;
     }
     const r = await fetch(b.url); if (!r.ok) throw new Error('Model dosyası bulunamadı');
-    const total = +r.headers.get('content-length') || 0;
+    const total = b.bytes || +r.headers.get('content-length') || 0;
     if (!r.body) return await r.arrayBuffer();
     // content-length may be the compressed size: collect chunks, then join
     const rd = r.body.getReader(), parts = []; let got = 0;
@@ -1735,6 +1753,7 @@ async function modelBuffer(id) {
       const { done, value } = await rd.read(); if (done) break;
       parts.push(value); got += value.length;
       $('#mload').textContent = total ? `Model yükleniyor… %${Math.min(99, Math.round(got / total * 100))}` : `Model yükleniyor… ${(got / 1048576).toFixed(1)} MB`;
+      window.__boot?.(18 + (total ? Math.min(1, got / total) : Math.min(0.95, got / 3e7)) * 55, `${b.name || 'Model'} yükleniyor… ${(got / 1048576).toFixed(1)} MB`);
     }
     const out = new Uint8Array(got); let o = 0;
     for (const p of parts) { out.set(p, o); o += p.length; }
@@ -1806,7 +1825,7 @@ function resize() {
   camera.updateProjectionMatrix();
   if (!view.inside && w / h < 1) {
     const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * w / h);
-    const need = 2.75 / Math.tan(hf);
+    const need = 2.45 / Math.tan(hf);
     const off = camera.position.clone().sub(controls.target);
     if (off.length() < need) camera.position.copy(controls.target).add(off.setLength(need));
     controls.maxDistance = Math.max(15, need * 1.4);
@@ -1931,6 +1950,7 @@ function busy() {
     smoke.count > 0 || car.doors.some(d => d.angle !== d.target) || (car.hood && car.hood.angle !== car.hood.target) ||
     performance.now() / 1000 < wakeUntil;
 }
+window.__boot?.(14, '3D motoru hazır');
 function frame(now) {
   if (!running) return;
   requestAnimationFrame(frame);
@@ -2269,7 +2289,7 @@ $('#exitWidget').onclick = () => { document.documentElement.dataset.mode = 'app'
 // ------------------------------------------------------------ Android widget export
 // Widget / lock-screen frames. The widget shows the car from WF.N angles in 4 lighting states
 // (o: parked, l: lights, h: hazards amber phase, lh: lights + hazards); the live wallpaper turns through WF.WN angles.
-const WF = { N: 12, WN: 48, states: ['o', 'l', 'h', 'lh'], W: 1000, H: 620, OUT: 900 };
+const WF = { N: 12, WN: 24, states: ['o', 'l', 'h', 'lh'], W: 960, H: 600, OUT: 820 };
 let exporting = false, autoTimer = 0;
 function widgetSig() {
   const c = { ...cfg }; for (const k of ['autorotate', 'volume', 'wind', 'quality', 'cam', 'tab']) delete c[k];
@@ -2281,17 +2301,37 @@ function frameSink() {
   return null;
 }
 // re-render the widget frames by itself when the car or its look changed (no button needed)
-function scheduleWidgetFrames(delay = 2500) {
+// runs only after 12 s without a touch; a touch stops it and it tries again later
+function scheduleWidgetFrames(delay = 12000) {
   const sink = frameSink(); if (!sink || MODE !== 'app') return;
   clearTimeout(autoTimer);
-  autoTimer = setTimeout(() => { if (car && !exporting && sink.sig() !== widgetSig()) exportWidgetFrames(true); }, delay);
+  autoTimer = setTimeout(() => {
+    if (!car || exporting || sink.sig() === widgetSig()) return;
+    if (performance.now() - lastTouch < 11000 || view.inside || document.body.classList.contains('panel-open')) { scheduleWidgetFrames(6000); return; }
+    exportWidgetFrames(true);
+  }, delay);
 }
+let wfAbort = false;
+addEventListener('pointerdown', () => { if (exporting) wfAbort = true; }, { capture: true });
 async function exportWidgetFrames(silent) {
   const sink = frameSink(); if (!sink || !car || exporting) return 0;
   exporting = true;
-  const prog = $('#exportProg'), note = t => { if (prog) prog.textContent = t; if (!silent) toast(t); };
+  wfAbort = false;
+  const prog = $('#exportProg'), pill = $('#wfPill');
+  const note = (t, pct) => { if (prog) prog.textContent = t; if (pill) { pill.hidden = false; $('#wfTxt').textContent = t; $('#wfBar').style.width = (pct || 0) + '%'; } };
+  note(silent ? 'Widget güncelleniyor… (dokunursan durur)' : 'Widget güncelleniyor…', 0);
   const { W, H } = WF;
   exitInside();
+  // freeze what the user sees: a still of the current view covers the canvas while frames render underneath
+  const cvEl = renderer.domElement; let cover = null;
+  try {
+    renderFrame(); const r = cvEl.getBoundingClientRect();
+    cover = new Image(); cover.src = cvEl.toDataURL('image/jpeg', 0.9);
+    Object.assign(cover.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: 1, pointerEvents: 'none' });
+    cvEl.parentNode.insertBefore(cover, cvEl.nextSibling);
+    await new Promise(res => { cover.onload = res; setTimeout(res, 300); });
+  } catch (e) { cover = null; }
+  cvEl.style.visibility = 'hidden';
   const keep = { dpr: renderer.getPixelRatio(), cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, S: { ...S }, doors: car.doors.map(d => d.target), hood: car.hood?.target, fog: scene.fog };
   running = false; rng = mulberry(911);
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
@@ -2315,6 +2355,7 @@ async function exportWidgetFrames(silent) {
     // 1) one crop box for every angle, so the car keeps its size while it turns
     let x0 = W, y0 = H, x1 = 0, y1 = 0;
     for (let i = 0; i < WF.N; i++) {
+      if (wfAbort && silent) throw new Error('abort');
       place(i, WF.N); shot('o');
       const px = cx.getImageData(0, 0, W, H).data;
       for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (px[(y * W + x) * 4 + 3] > 30) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -2328,21 +2369,29 @@ async function exportWidgetFrames(silent) {
     const emit = async name => {
       ox.clearRect(0, 0, out.width, out.height); ox.drawImage(cv, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
       const url = out.toDataURL('image/webp', 0.88); sink.save(name, url.slice(url.indexOf(',') + 1)); n++;
-      if (n % 6 === 0) { note(`Widget hazırlanıyor… %${Math.round(n / (WF.N * WF.states.length + WF.WN) * 100)}`); await new Promise(r => setTimeout(r, 0)); }
+      const pct = Math.round(n / (WF.N * WF.states.length + WF.WN) * 100);
+      note(`Widget güncelleniyor… %${pct}${silent ? '  ·  dokunursan durur' : ''}`, pct);
+      await new Promise(r => setTimeout(r, 0));
+      if (wfAbort && silent) throw new Error('abort');
     };
     // 2) widget frames
     for (const st of WF.states) for (let i = 0; i < WF.N; i++) { place(i, WF.N); shot(st); await emit(`a${String(i).padStart(2, '0')}_${st}`); }
     // 3) lock-screen wallpaper: fine steps, running lights on
     for (let i = 0; i < WF.WN; i++) { place(i * WF.N / WF.WN, WF.N); shot('d'); await emit(`w${String(i).padStart(2, '0')}`); }
     sink.done(n, widgetSig());
-    note('Widget ve kilit ekranı güncellendi');
-  } catch (e) { console.error(e); note('Widget kareleri üretilemedi'); }
+    note('Widget ve kilit ekranı güncellendi', 100);
+  } catch (e) {
+    if (e.message === 'abort') { note('Widget güncellemesi sonra yapılacak', 0); scheduleWidgetFrames(15000); }
+    else { console.error(e); note('Widget kareleri üretilemedi', 0); }
+  }
+  setTimeout(() => { if (!exporting) $('#wfPill').hidden = true; }, 1600);
   rng = Math.random; smoke.reset();
   Object.assign(S, keep.S); car.doors.forEach((d, i) => { d.target = keep.doors[i]; });
   if (car.hood) car.hood.target = keep.hood || 0;
   backdrop.visible = true; floor.visible = true; scene.fog = keep.fog; CS.dirty = true;
   renderer.setPixelRatio(keep.dpr); camera.position.copy(keep.cam); controls.target.copy(keep.tgt);
   resize(); running = true; last = performance.now(); exporting = false; wake(2); requestAnimationFrame(frame);
+  cvEl.style.visibility = ''; cover?.remove();
   return n;
 }
 
@@ -2397,7 +2446,7 @@ await refreshLibrary().catch(() => { });
 await loadCar();
 if (MODE !== 'app') document.body.classList.remove('panel-open');
 requestAnimationFrame(frame);
-window.garaj = { dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
+window.garaj = { widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
 }
 
 </script>

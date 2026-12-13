@@ -1,0 +1,1 @@
+[{"model":"coupe","color":"guards-red","custom":"#c4161c","useCustom":false,"finish":"auto","roof":"body","wheelStyle":"ten","wheelColor":"orig","caliper":"orig","interior":"orig","tint":55,"ride":0,"headColor":"white","plate":"34 GRJ 911","env":"studio","exposure":1,"lightAz":35,"smoke":60,"sound":true,"slot":"gt3rs-weissach","maps":{},"flip":{}},12,24,4]

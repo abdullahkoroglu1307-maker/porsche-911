@@ -63,7 +63,7 @@ class CarWallpaperService : WallpaperService() {
 
                 val n = FrameStore.wallCount(applicationContext)
                 val t = (SystemClock.uptimeMillis() - start) / 1000.0
-                val pos = (t / 0.55) % n                 // ~26 s for a full turn
+                val pos = (t / 1.1) % n                  // ~26 s for a full turn
                 val i = pos.toInt(); val f = (pos - i).toFloat()
                 frames(i, n, (w * 0.95f).toInt())
                 val a = cacheA ?: return

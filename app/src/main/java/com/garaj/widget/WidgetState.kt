@@ -23,6 +23,8 @@ object WidgetState {
         sp(ctx).edit().putInt("angle", (angle(ctx) + step).mod(n)).apply()
     }
 
+    fun spin(ctx: Context) = sp(ctx).getBoolean("spin", false)
+
     fun cycleZoom(ctx: Context) {
         sp(ctx).edit().putInt("zoom", (zoom(ctx) + 1) % ZOOMS.size).apply()
     }

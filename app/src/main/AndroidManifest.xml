@@ -44,6 +44,13 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/car_widget_mini_info" />
         </receiver>
+        <!-- widget görüntüleri (başlatıcı dosyayı buradan okur; içerik sadece araba görselleri) -->
+        <provider
+            android:name=".FrameProvider"
+            android:authorities="${applicationId}.frames"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".CarWallpaperService"
             android:exported="true"
