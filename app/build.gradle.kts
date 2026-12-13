@@ -11,8 +11,9 @@ android {
         applicationId = "com.garaj.widget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // every GitHub build gets a higher number, so the phone treats it as an update
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt() + 100
+        versionName = "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
     buildTypes {
         release { isMinifyEnabled = false }
