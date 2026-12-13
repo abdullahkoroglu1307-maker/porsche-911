@@ -16,12 +16,22 @@ android {
         versionName = "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
     // the build machine keeps one debug key (see the workflow); every APK is signed with it so updates install
+    // Signing: the permanent key from GitHub secrets (GARAJ_KEYSTORE) when it is set, otherwise the build machine's cached debug key.
+    // The same signature on every build is what lets an update install over the old app.
+    val ksPath = System.getenv("GARAJ_KS")
     signingConfigs {
         getByName("debug") {
             storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
         }
+        if (ksPath != null) create("garaj") {
+            storeFile = file(ksPath)
+            storePassword = System.getenv("GARAJ_KS_PASS")
+            keyAlias = "garaj911"
+            keyPassword = System.getenv("GARAJ_KS_PASS")
+        }
     }
     buildTypes {
+        debug { if (ksPath != null) signingConfig = signingConfigs.getByName("garaj") }
         release { isMinifyEnabled = false }
     }
     compileOptions {
