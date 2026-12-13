@@ -15,6 +15,12 @@ android {
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt() + 100
         versionName = "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
+    // the build machine keeps one debug key (see the workflow); every APK is signed with it so updates install
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+        }
+    }
     buildTypes {
         release { isMinifyEnabled = false }
     }

@@ -25,6 +25,14 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: garaj911-debug-keystore-v1
+      - name: İmza anahtarı yoksa oluştur (yalnızca ilk derlemede)
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 SHA256
       - run: chmod +x gradlew && ./gradlew assembleDebug
       - name: APK'yı adlandır
         run: cp app/build/outputs/apk/debug/app-debug.apk Garaj911.apk
