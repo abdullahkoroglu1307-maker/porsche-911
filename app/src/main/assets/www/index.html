@@ -3130,6 +3130,10 @@ async function wpMake() {
       if (dl) {
         try { await dl.save({ filename: name, data: blob }); set('Video kaydedildi (MP4, kusursuz döngü)', 100); }
         catch (er) { set(er?.code === 'declined' ? 'Kaydetme iptal edildi' : 'Video burada kaydedilemedi', 0); }
+      } else if (navigator.canShare?.({ files: [new File([blob], name, { type: 'video/mp4' })] })) {
+        // iPhone / phones: the share sheet offers "Videoyu Kaydet" straight into Photos
+        try { await navigator.share({ files: [new File([blob], name, { type: 'video/mp4' })] }); set('Video hazır', 100); }
+        catch (er) { set('Paylaşım kapatıldı', 0); }
       } else {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
         a.download = name; document.body.appendChild(a); a.click(); a.remove();
