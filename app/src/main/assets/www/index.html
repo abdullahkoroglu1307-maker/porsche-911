@@ -158,6 +158,29 @@ html[data-mode=float] #dock{bottom:calc(env(safe-area-inset-bottom) + 28px)}
 html[data-mode=float] #boot{background:transparent}
 html[data-mode=float] #boot>div{padding:22px 26px;border-radius:24px;background:rgba(14,15,18,.82);backdrop-filter:blur(14px)}
 html[data-mode=float] #boot h2{font-size:24px}
+
+/* live wallpaper preview */
+html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
+#wpBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;display:flex;align-items:center;gap:6px;padding:7px;border-radius:20px;background:rgba(12,13,16,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
+#wpBar>div{display:flex;flex-direction:column;min-width:0;padding:0 4px;text-align:center}
+#wpBar>div b{font:600 13px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28vw}
+#wpBar>div span{font:500 10px Inter,sans-serif;color:var(--mut)}
+#wpBar button{height:40px;min-width:40px;border-radius:13px;border:0;background:rgba(255,255,255,.07);color:#fff;display:flex;align-items:center;justify-content:center;padding:0 10px}
+#wpBar button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wpBar button.go{background:linear-gradient(180deg,#e0102b,#a80c1d);font:600 13px Inter,sans-serif;white-space:nowrap}
+#wpClock{position:fixed;left:0;right:0;z-index:3;text-align:center;color:var(--cc,#fff);pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.45);font-family:Roboto,'Google Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#wpClock.pos-top{top:calc(env(safe-area-inset-top) + 9vh)}#wpClock.pos-mid{top:34vh}#wpClock.pos-bot{top:auto;bottom:calc(env(safe-area-inset-bottom) + 120px)}
+#wpClock b{display:block;line-height:1;position:relative}
+#wpClock.sz-s b{font-size:13vw}#wpClock.sz-m b{font-size:19vw}#wpClock.sz-l b{font-size:25vw}
+#wpClock small{display:block;font:500 3.8vw Roboto,system-ui,sans-serif;letter-spacing:.03em;margin-bottom:.6vh;opacity:.92}
+#wpClock.st-thin b{font-weight:200;letter-spacing:-.02em}
+#wpClock.st-bold b{font-weight:800;letter-spacing:-.03em}
+#wpClock.st-race b{font-weight:800;font-style:italic;letter-spacing:-.04em;transform:scaleX(.86)}
+#wpClock.st-race u{display:block;width:26%;height:5px;margin:1.2vh auto 0;background:#d5001c;border-radius:3px}
+#wpClock.st-stack b{font-weight:700;line-height:.86}
+#wpClock.st-mono b{font-family:'Roboto Mono',ui-monospace,monospace;font-weight:500}
+#wpClock.st-mono i{position:absolute;inset:0;opacity:.1;font-style:normal}
+.wpcards .card{min-height:74px}
 #floatClose{position:fixed;right:18px;top:calc(env(safe-area-inset-top) + 18px);z-index:6;width:46px;height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.16);background:rgba(16,17,20,.7);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;color:#fff}
 html[data-mode=widget] .top,html[data-mode=widget] #panel,html[data-mode=wallpaper] .top,html[data-mode=wallpaper] #panel{display:none}
 html[data-mode=widget] body[data-origin=app] #exitWidget{display:flex}
@@ -176,7 +199,7 @@ html[data-dock=off] #dock{display:none}
 <div id="boot"><div><h2>GARAJ 911</h2><p id="bootTxt">Garaj açılıyor…</p><div class="bbar"><b id="bootBar"></b></div><small id="bootPct">%0</small><button id="bootRetry" hidden>Tekrar dene</button></div></div>
 <div id="wfPill" hidden><span id="wfTxt">Widget güncelleniyor</span><div class="bbar"><b id="wfBar"></b></div></div>
 
-<script>window.GARAJ_THREE_URL="./lib/three/";</script>
+<script>window.GARAJ_THREE_URL="./lib/three/";window.GARAJ_MUXER_URL="./lib/mp4-muxer.mjs";</script>
 <script>window.GARAJ_BUNDLED=[{"id": "t930", "name": "911 Turbo (930)", "gen": "g", "author": "Lionsharp Studios (https://sketchfab.com/lionsharp)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 9214340, "url": "models/t930.glb"}, {"id": "gt2rwb-993", "name": "911 GT2 RWB (993)", "gen": "993", "author": "Hyena-Kerfuffle (https://sketchfab.com/Hyena-Kerfuffle)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 7036180, "url": "models/gt2rwb-993.glb"}, {"id": "carrera4s-991", "name": "911 Carrera 4S (991)", "gen": "991", "author": "Karol Miklas (https://sketchfab.com/karolmiklas)", "license": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)", "bytes": 13776264, "url": "models/carrera4s-991.glb"}, {"id": "gt3rs-991", "name": "911 GT3 RS (991)", "gen": "991", "author": "ChevroletSS (https://sketchfab.com/ChevroletSS)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 7016212, "url": "models/gt3rs-991.glb"}, {"id": "gt3rs-992", "name": "911 GT3 RS (992)", "gen": "992", "author": "musiss (https://sketchfab.com/musiss)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 14861888, "url": "models/gt3rs-992.glb"}, {"id": "gt3rs-weissach", "name": "911 GT3 RS Weissach", "gen": "992", "author": "", "license": "", "bytes": 26293656, "url": "models/gt3rs-weissach.glb"}, {"id": "gt3rs-manthey", "name": "911 GT3 RS Manthey", "gen": "992", "author": "HYPR:IMPS 3D (https://sketchfab.com/HYPRIMPS3D)", "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", "bytes": 28379328, "url": "models/gt3rs-manthey.glb"}, {"id": "gt3r-rennsport", "name": "911 GT3 R Rennsport", "gen": "992", "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)", "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)", "bytes": 11904104, "url": "models/gt3r-rennsport.glb"}, {"id": "gt3r-rennsport-ac", "name": "911 GT3 R Rennsport (yarış kaplamalı)", "gen": "992", "author": "", "license": "", "bytes": 23831840, "url": "models/gt3r-rennsport-ac.glb"}];window.GARAJ_DEFAULT_MODEL="gt3rs-weissach";</script>
 <script>(function(){var cdn=/cdn=1/.test(location.search),b=cdn?'https://cdn.jsdelivr.net/npm/three@0.170.0/':'./lib/three/';if(cdn)window.GARAJ_THREE_URL=b;var s=document.createElement('script');s.type='importmap';s.textContent=JSON.stringify({imports:{three:b+'build/three.module.js','three/addons/':b+'examples/jsm/'}});document.currentScript.after(s);})();</script>
 <script>
@@ -1942,7 +1965,7 @@ function updateVisuals(dt, frozenBlink) {
   rig.sprites.head.forEach(s => { s.material.opacity = headOn ? 0.8 : drlOn ? 0.3 : 0; s.scale.setScalar(s.userData.base * (headOn ? 1 : 0.6)); });
   rig.sprites.tail.forEach(s => { const lv = brakeOn ? 4.5 : tailLevel; s.material.opacity = Math.min(1, lv / 2.2) * 0.8; s.scale.setScalar(s.userData.base * (lv > 2 ? 1.4 : 1)); });
   [...rig.sprites.indF, ...rig.sprites.indR].forEach(s => { s.material.opacity = indOn ? 1 : 0; });
-  rig.spots.forEach(s => { s.intensity = headOn ? 55 * night : 0; s.color.copy(LC.head); });
+  rig.spots.forEach(s => { s.intensity = headOn ? (wp.on ? 9 : 55 * night) : 0; s.color.copy(LC.head); });
   rig.points.tail.intensity = (brakeOn ? 3 : tailLevel) * (car.lampU ? 0.25 : 0.8) * night;
   rig.points.cabin.intensity = anyOpen || t < S.welcomeUntil ? 1.4 : 0;
 }
@@ -1980,7 +2003,7 @@ function setupFloat() {
 }
 function busy() {
   const t = S.t;
-  return pointerDown || camTween || (controls.autoRotate && autoRotateAwake()) ||
+  return wp.on || pointerDown || camTween || (controls.autoRotate && autoRotateAwake()) ||
     S.engine !== 'off' || S.hazards || t < S.flashUntil || t < S.welcomeUntil || t < S.brakeUntil ||
     smoke.count > 0 || car.doors.some(d => d.angle !== d.target) || (car.hood && car.hood.angle !== car.hood.target) ||
     performance.now() / 1000 < wakeUntil;
@@ -1990,9 +2013,9 @@ function frame(now) {
   if (!running) return;
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now; S.t += dt;
-  if (!car) return;
+  if (!car || wp.rec) return;
   const ar = controls.autoRotate; if (ar && !autoRotateAwake()) controls.autoRotate = false;
-  const moved = !view.inside && controls.update();
+  const moved = !view.inside && !wp.on && controls.update();
   controls.autoRotate = ar;
   if (!firstFrame && !moved && !busy()) return; // nothing changes: no GPU work at all
   const gap = QUALITY.phone && !pointerDown && !camTween ? 1000 / QUALITY.fps - 2 : 0;
@@ -2009,6 +2032,7 @@ function frame(now) {
     const cp = Math.cos(view.pitch);
     camera.lookAt(e.x + Math.sin(view.yaw) * cp, e.y + Math.sin(view.pitch), e.z + Math.cos(view.yaw) * cp);
   }
+  if (wp.on) wpTick(step);
   updateVisuals(step);
   updateTach();
   if (CS.dirty) CS.update();
@@ -2061,6 +2085,9 @@ const ICON = {
   unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/>',
   cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/>',
   sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  chevL: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  chevR: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   upload: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v5h16v-5"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -2127,7 +2154,7 @@ function updateHeader() {
 }
 
 // panel
-const TABS = [['model', 'Model'], ['paint', 'Boya'], ['detail', 'Detay'], ['scene', 'Sahne'], ['archive', '911 Arşivi'], ['widget', 'Widget']];
+const TABS = [['model', 'Model'], ['paint', 'Boya'], ['detail', 'Detay'], ['wall', 'Duvar kâğıdı'], ['scene', 'Sahne'], ['archive', '911 Arşivi'], ['widget', 'Widget']];
 let tab = 'paint';
 $('#tabs').innerHTML = TABS.map(([id, n]) => `<button data-tab="${id}">${n}</button>`).join('');
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; renderPanel(); } };
@@ -2150,6 +2177,7 @@ function renderPanel() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const P = $('#pbody');
   if (tab === 'model') return renderModelTab();
+  if (tab === 'wall') return renderWallTab();
   if (tab === 'paint') {
     const eraBlocks = GENS.map(g => `<h4>${esc(g.name)} <small>${g.years}</small></h4>${swatchList(g.colors)}`).join('');
     P.innerHTML = `
@@ -2252,6 +2280,7 @@ pbody.addEventListener('click', async e => {
       segEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return;
     }
     cfg[k] = v; save(); segEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    if (k.startsWith('clock')) { wpSyncClock(); return; }
     if (k === 'env') applyEnv();
     else if (k === 'sound') sound.vol();
     else if (k === 'autorotate') controls.autoRotate = v;
@@ -2473,6 +2502,639 @@ if (MODE === 'wallpaper') {
   let idle = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3500); };
   addEventListener('pointermove', wake); addEventListener('pointerdown', wake); wake();
 }
+// ============================================================ live wallpapers
+// Real 3D scenes with the user's own car (paint, wheels, lights) driving through a world that loops seamlessly.
+// Each scene has a few camera shots joined by flash cuts; "Duvar kâğıdı yap" records one loop to an MP4
+// (WebCodecs H.264 + mp4-muxer, 3-sample motion blur) that the Android live wallpaper plays with a live clock on top.
+
+const WP_CLOCK_STYLES = [['thin', 'İnce'], ['bold', 'Kalın'], ['race', 'Yarış'], ['stack', 'Üst üste'], ['mono', 'Dijital'], ['none', 'Saat yok']];
+const WP_CLOCK_COLORS = [['#ffffff', 'Beyaz'], ['#d5001c', 'Guards Red'], ['#f2b632', 'Racing Yellow'], ['#ff6a13', 'Lava Orange'], ['#7fd6ff', 'Buz mavisi'], ['paint', 'Araba rengi']];
+const WP_CLOCK_POS = [['top', 'Üstte'], ['mid', 'Ortada'], ['bot', 'Altta']];
+const WP_CLOCK_SIZE = [['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']];
+const WP_CLOCK_WHERE = [['both', 'Her yerde'], ['home', 'Sadece ana ekran'], ['lock', 'Sadece kilit ekranı']];
+for (const [k, v] of Object.entries({ wpScene: 'highway', clockStyle: 'thin', clockColor: '#ffffff', clockPos: 'top', clockSize: 'm', clockDate: true, clockWhere: 'home' })) if (cfg[k] === undefined) cfg[k] = v;
+
+const wp = { on: false, id: null, t: 0, G: null, S: null, keep: null, rec: false, wheels: null };
+
+// ---------- small helpers
+const wpRepeat = (z, span) => ((z % span) + span) % span;
+const wpEase = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const wpLerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function wpCanvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); }
+  return t;
+}
+function wpSky(stops) { // vertical gradient dome
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { c0: { value: new THREE.Color(stops[0]) }, c1: { value: new THREE.Color(stops[1]) }, c2: { value: new THREE.Color(stops[2]) } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 c0,c1,c2; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(c1, c0, pow(clamp(h * 2.2, 0.0, 1.0), 0.7)) : mix(c1, c2, clamp(-h * 6.0, 0.0, 1.0)); gl_FragColor = vec4(c, 1.0); }',
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), mat); m.renderOrder = -10; return m;
+}
+function wpAsphalt(opts = {}) {
+  const { lanes = 3, edge = '#e9e9e9', dash = '#f1f1f1', base = '#1d1f23', wet = false, len = 24 } = opts;
+  return wpCanvasTex(512, 1024, (x, w, h) => {
+    x.fillStyle = base; x.fillRect(0, 0, w, h);
+    const r = mulberry(7);
+    for (let i = 0; i < 26000; i++) { const g = 20 + r() * 40; x.fillStyle = `rgba(${g},${g},${g + 4},${0.35 + r() * 0.4})`; x.fillRect(r() * w, r() * h, 1.4, 1.4); }
+    if (wet) { for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(0,0,0,${0.18 + r() * 0.2})`; x.beginPath(); x.ellipse(r() * w, r() * h, 20 + r() * 60, 40 + r() * 140, 0, 0, 7); x.fill(); } }
+    x.fillStyle = edge; x.fillRect(18, 0, 9, h); x.fillRect(w - 27, 0, 9, h);
+    x.fillStyle = dash;
+    for (let l = 1; l < lanes; l++) { const px = 18 + (w - 36) * l / lanes - 4; for (let y = 0; y < h; y += h / 2) x.fillRect(px, y + h * 0.06, 8, h * 0.22); }
+  }, [1, 1]);
+}
+// a world strip that moves toward -z; props repeat every `span` metres
+function wpStrip(make, count, span, x0 = 0) {
+  const g = new THREE.Group(); const items = [];
+  for (let i = 0; i < count; i++) { const o = make(i); g.add(o); items.push({ o, base: i * span }); }
+  return { g, items, span: count * span, update(dist) { for (const it of items) it.o.position.z = wpRepeat(it.base - dist + 40, count * span) - 40; } };
+}
+function wpEnv(build) { // small PMREM environment so the paint reflects the scene, not the studio
+  const es = new THREE.Scene(); build(es);
+  const pm = new THREE.PMREMGenerator(renderer); const rt = pm.fromScene(es, 0.03); pm.dispose();
+  es.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  return rt.texture;
+}
+function wpEnvPanel(es, color, intensity, w, h, pos, look) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+  m.position.set(...pos); m.lookAt(...(look || [0, 0, 0])); es.add(m);
+}
+function wpEnvRoom(es, c) { es.add(new THREE.Mesh(new THREE.SphereGeometry(30, 16, 8), new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }))); }
+
+// wheels: GLB cars carry all four in one node; split them into four spinning pivots (calipers stay)
+function wpPrepWheels(c) {
+  if (c.__wpWheels) return c.__wpWheels;
+  const out = [];
+  if (c.kind !== 'glb') { c.__wpWheels = (c.wheels || []).map(w => ({ pivot: w.userData?.spin || w, r: 0.34 })); return c.__wpWheels; }
+  const node = c.nodes?.GARAJ_WHEELS || (() => { let f = null; c.root.traverse(o => { if (!f && o.name === 'GARAJ_WHEELS') f = o; }); return f; })();
+  if (!node) return (c.__wpWheels = []);
+  node.updateMatrixWorld(true);
+  const caliperMats = new Set(c.tagged?.caliper?.map(x => x.mat || x) || []);
+  const quads = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([sx, sz]) => ({ sx, sz, parts: [], box: new THREE.Box3() }));
+  const meshes = []; node.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) {
+    const mats = [].concat(m.material);
+    if (mats.every(mt => caliperMats.has(mt) || /CALIPER/i.test(mt.name || ''))) continue;
+    const g = m.geometry, pos = g.attributes.position, idx = g.index;
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    const M = m.matrixWorld, v = new THREE.Vector3();
+    const buckets = quads.map(() => []);
+    for (let t = 0; t < triCount; t++) {
+      let cx = 0, cz = 0;
+      for (let k = 0; k < 3; k++) { const vi = idx ? idx.getX(t * 3 + k) : t * 3 + k; v.fromBufferAttribute(pos, vi).applyMatrix4(M); cx += v.x; cz += v.z; }
+      const q = quads.findIndex(Q => Math.sign(cx || 1) === Q.sx && Math.sign(cz || 1) === Q.sz);
+      buckets[q].push(t);
+    }
+    buckets.forEach((tris, qi) => {
+      if (!tris.length) return;
+      const ng = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(g.attributes)) ng.setAttribute(name, attr);
+      const ix = new Uint32Array(tris.length * 3);
+      tris.forEach((t, i) => { for (let k = 0; k < 3; k++) ix[i * 3 + k] = idx ? idx.getX(t * 3 + k) : t * 3 + k; });
+      ng.setIndex(new THREE.BufferAttribute(ix, 1));
+      if (g.groups.length) ng.addGroup(0, ix.length, g.groups[0].materialIndex || 0);
+      const nm = new THREE.Mesh(ng, m.material); nm.applyMatrix4(M);
+      const bb = new THREE.Box3(), vv = new THREE.Vector3();
+      for (let i = 0; i < ix.length; i += 3) { vv.fromBufferAttribute(pos, ix[i]).applyMatrix4(M); bb.expandByPoint(vv); }
+      quads[qi].parts.push(nm); quads[qi].box.union(bb);
+    });
+    m.visible = false; m.userData.wpHidden = true;
+  }
+  for (const Q of quads) {
+    if (!Q.parts.length) continue;
+    const ctr = Q.box.getCenter(new THREE.Vector3()), size = Q.box.getSize(new THREE.Vector3());
+    const pivot = new THREE.Group(); pivot.position.copy(ctr);
+    const inv = new THREE.Matrix4().makeTranslation(-ctr.x, -ctr.y, -ctr.z);
+    for (const p of Q.parts) { p.applyMatrix4(inv); pivot.add(p); }
+    const holder = new THREE.Group(); holder.add(pivot);
+    // holder lives in world space of the car root
+    c.root.worldToLocal(pivot.position); c.root.add(holder);
+    holder.userData.wp = true;
+    out.push({ pivot, holder, r: Math.max(0.28, size.y / 2) });
+  }
+  c.__wpWheels = out;
+  return out;
+}
+function wpWheelsOn(c, on) {
+  const ws = wpPrepWheels(c);
+  for (const w of ws) if (w.holder) w.holder.visible = on;
+  c.root.traverse(o => { if (o.userData.wpHidden) o.visible = !on; });
+}
+
+// ---------- camera shots with flash cuts
+function wpShotCam(S, t, dur) {
+  const shots = S.shots;
+  let i = shots.findIndex(s => t >= s.t0 && t < s.t1); if (i < 0) i = 0;
+  const s = shots[i], k = (t - s.t0) / (s.t1 - s.t0);
+  const e = s.ease === false ? k : wpEase(k) * 0.35 + k * 0.65;
+  const p = wpLerp(s.from, s.to, e), l = wpLerp(s.look || [0, 0.55, 0], s.look2 || s.look || [0, 0.55, 0], e);
+  // flash at every cut (including the loop point)
+  let flash = 0;
+  for (const c of shots.map(x => x.t0).concat([dur])) { const d = (t - c); flash = Math.max(flash, Math.exp(-(d * d) / 0.0045)); }
+  // a short whip in the last 0.18 s of a shot
+  const tail = Math.max(0, (t - (s.t1 - 0.18)) / 0.18);
+  return { p, l, fov: s.fov || 40, flash, whip: tail * tail, roll: s.roll || 0 };
+}
+// keep the car framed on tall phone screens: step back until the car fits the width
+function wpFit(p, l, fov, aspect, spanM) {
+  const dir = new THREE.Vector3(...p).sub(new THREE.Vector3(...l));
+  const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * aspect);
+  const horiz = Math.hypot(dir.x, dir.z) || 1, side = Math.abs(dir.x) / horiz;
+  const half = (spanM || 2.45) * (0.66 + 0.34 * side) + 0.45;
+  const need = half / Math.tan(hf);
+  if (dir.length() < need) dir.setLength(need);
+  return dir.add(new THREE.Vector3(...l));
+}
+
+// ---------- scenes
+const WP_SCENES = {
+  highway: {
+    name: 'Gece otobanı', desc: 'Sokak lambalarının ışığı boyanın üstünden akar', dur: 8, speed: 30,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#05070d', '#1b2233', '#07080b']));
+      // distant skyline with lit windows
+      const win = wpCanvasTex(256, 256, (x, w, h) => { x.fillStyle = '#05060a'; x.fillRect(0, 0, w, h); const r = mulberry(3); for (let i = 0; i < 900; i++) { x.fillStyle = r() > 0.5 ? '#ffcf7a' : '#cfe2ff'; x.globalAlpha = 0.3 + r() * 0.7; x.fillRect((r() * 32 | 0) * 8, (r() * 32 | 0) * 8, 4, 5); } }, [3, 2]);
+      const bmat = new THREE.MeshBasicMaterial({ map: win, color: '#9aa4b8', fog: false });
+      const r = mulberry(11);
+      for (let i = 0; i < 46; i++) { const w = 8 + r() * 16, h = 20 + r() * 70; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 10), bmat); const a = (i / 46 - 0.5) * 2.6; b.position.set(Math.sin(a) * 260, h / 2 - 6, -Math.cos(a) * 260 + 40); b.lookAt(0, h / 2, 40); G.add(b); }
+      const tex = wpAsphalt({ lanes: 3 }); S.road = tex; tex.repeat.set(1, 400 / 24);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 400), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.05 }));
+      road.rotation.x = -Math.PI / 2; road.position.set(-0.2, 0, 100); G.add(road);
+      const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#0b0d10', roughness: 1 }));
+      shoulder.rotation.x = -Math.PI / 2; shoulder.position.y = -0.02; G.add(shoulder);
+      // guard rails
+      const railMat = new THREE.MeshStandardMaterial({ color: '#9aa0a8', metalness: 0.8, roughness: 0.35 });
+      for (const sx of [-6.4, 6.0]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 400), railMat); rail.position.set(sx, 0.62, 100); G.add(rail); }
+      const post = new THREE.BoxGeometry(0.1, 0.62, 0.1);
+      S.posts = wpStrip(i => { const g = new THREE.Group(); for (const sx of [-6.4, 6.0]) { const p = new THREE.Mesh(post, railMat); p.position.set(sx, 0.31, 0); g.add(p); } return g; }, 60, 4);
+      G.add(S.posts.g);
+      // street lamps
+      const poleMat = new THREE.MeshStandardMaterial({ color: '#30343a', metalness: 0.6, roughness: 0.5 });
+      const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(6) });
+      S.lamps = wpStrip(i => {
+        const g = new THREE.Group(); const sx = i % 2 ? 7.2 : -7.6, d = Math.sign(-sx);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 8.5, 8), poleMat); pole.position.set(sx, 4.25, 0); g.add(pole);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.12), poleMat); arm.position.set(sx + d * 1.3, 8.4, 0); g.add(arm);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.36), headMat); head.position.set(sx + d * 2.5, 8.32, 0); g.add(head);
+        const pool = new THREE.Mesh(new THREE.CircleGeometry(4.6, 32), new THREE.MeshBasicMaterial({ color: '#ffe2b0', transparent: true, opacity: 0.075, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(sx + d * 2.5, 0.01, 0); g.add(pool);
+        g.userData.light = new THREE.Vector3(sx + d * 2.5, 8.1, 0);
+        return g;
+      }, 16, 15);
+      G.add(S.lamps.g);
+      S.pl = [0, 1, 2].map(() => { const l = new THREE.PointLight('#ffe7c4', 0, 26, 1.6); G.add(l); return l; });
+      S.env = wpEnv(es => { wpEnvRoom(es, '#05070c'); wpEnvPanel(es, '#ffe3b8', 3, 10, 1, [0, 9, 0], [0, 0, 0]); wpEnvPanel(es, '#ffd9a0', 1.6, 30, 3, [0, 2, -28]); wpEnvPanel(es, '#7f8ca8', 0.5, 40, 6, [0, 3, 30]); });
+      S.fog = new THREE.FogExp2('#0a0d14', 0.012); S.exposure = 1.05;
+      S.shots = [
+        { t0: 0, t1: 4, from: [2.7, 0.5, 5.4], to: [2.1, 0.62, 4.6], look: [0, 0.62, 0.2], fov: 38 },
+        { t0: 4, t1: 8, from: [-3.4, 1.7, -5.4], to: [-2.7, 1.35, -4.5], look: [0, 0.6, 0.4], fov: 40 },
+      ];
+      return G;
+    },
+    update(S, t, dist) {
+      S.road.offset.y = -dist / 24; S.posts.update(dist); S.lamps.update(dist);
+      const near = S.lamps.items.map(it => it.o).sort((a, b) => Math.abs(a.position.z) - Math.abs(b.position.z)).slice(0, 3);
+      near.forEach((o, i) => { const L = S.pl[i]; L.position.copy(o.userData.light).add(o.position); L.intensity = 60 * Math.max(0, 1 - Math.abs(o.position.z) / 22); });
+    },
+  },
+
+  tunnel: {
+    name: 'Tünel', desc: 'Turuncu tünel ışıkları gövdede kayar', dur: 8, speed: 32,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#020203', '#050506', '#020203']));
+      const tex = wpAsphalt({ lanes: 2, base: '#18191c' }); S.road = tex; tex.repeat.set(1, 400 / 24);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.05 }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0, 100); G.add(road);
+      const wallTex = wpCanvasTex(512, 256, (x, w, h) => { x.fillStyle = '#3a3b3e'; x.fillRect(0, 0, w, h); const r = mulberry(5); for (let i = 0; i < 9000; i++) { const g = 40 + r() * 40; x.fillStyle = `rgba(${g},${g},${g},.5)`; x.fillRect(r() * w, r() * h, 2, 2); } x.fillStyle = '#2a2b2d'; for (let i = 0; i < w; i += 64) x.fillRect(i, 0, 3, h); }, [40, 3]);
+      S.wallTex = wallTex;
+      const wall = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 40, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.85, side: THREE.BackSide }));
+      wall.rotation.x = Math.PI / 2; wall.rotation.y = Math.PI / 2; wall.scale.set(1, 1, 0.78); wall.position.set(0, 0, 100); G.add(wall);
+      const lightMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff9b3d').multiplyScalar(7) });
+      S.strips = wpStrip(() => { const g = new THREE.Group(); for (const sx of [-1.9, 1.9]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 2.2), lightMat); s.position.set(sx, 4.4, 0); g.add(s); } return g; }, 50, 4);
+      G.add(S.strips.g);
+      const kerb = new THREE.MeshStandardMaterial({ color: '#8a8b8d', roughness: 0.7 });
+      for (const sx of [-4.6, 4.6]) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 400), kerb); k.position.set(sx, 0.15, 100); G.add(k); }
+      S.pl = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight('#ffa04a', 0, 12, 1.4); G.add(l); return l; });
+      S.env = wpEnv(es => { wpEnvRoom(es, '#0a0806'); for (let z = -24; z <= 24; z += 4) { wpEnvPanel(es, '#ff9b3d', 5, 0.6, 2.2, [-2, 6, z], [-2, 0, z]); wpEnvPanel(es, '#ff9b3d', 5, 0.6, 2.2, [2, 6, z], [2, 0, z]); } });
+      S.fog = new THREE.FogExp2('#140c06', 0.018); S.exposure = 1.0;
+      S.shots = [
+        { t0: 0, t1: 4, from: [-1.1, 0.72, -6.4], to: [-0.7, 0.62, -5.4], look: [0, 0.75, 0.4], fov: 42 },
+        { t0: 4, t1: 8, from: [1.5, 0.42, 5.9], to: [1.9, 0.48, 5.1], look: [0, 0.62, -0.4], fov: 40 },
+      ];
+      return G;
+    },
+    update(S, t, dist) {
+      S.road.offset.y = -dist / 24; S.wallTex.offset.x = dist / 10; S.strips.update(dist);
+      const near = S.strips.items.map(it => it.o).sort((a, b) => Math.abs(a.position.z) - Math.abs(b.position.z)).slice(0, 4);
+      near.forEach((o, i) => { const L = S.pl[i]; L.position.set(i % 2 ? 1.6 : -1.6, 4.0, o.position.z); L.intensity = 26 * Math.max(0, 1 - Math.abs(o.position.z) / 9); });
+    },
+  },
+
+  neon: {
+    name: 'Neon yağmur', desc: 'Islak sokak, neon tabelalar, yağmur', dur: 8, speed: 14,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#07030f', '#1a0d2b', '#05030a']));
+      const tex = wpAsphalt({ lanes: 2, base: '#121216', wet: true, edge: '#9a9aa2', dash: '#b9b9c2' }); S.road = tex; tex.repeat.set(1, 400 / 24);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(10, 400), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.14, metalness: 0.35 }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0, 100); G.add(road);
+      const side = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#0d0c12', roughness: 0.3, metalness: 0.3 }));
+      side.rotation.x = -Math.PI / 2; side.position.y = -0.01; G.add(side);
+      const cols = ['#ff2bd6', '#2bf0ff', '#a64dff', '#ff3d5a', '#3dff9e', '#ffb02b'];
+      S.fade = wpCanvasTex(16, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#000'); g.addColorStop(0.5, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+      S.fade.colorSpace = THREE.NoColorSpace;
+      const winTex = wpCanvasTex(128, 256, (x, w, h) => { x.fillStyle = '#0b0a10'; x.fillRect(0, 0, w, h); const rr = mulberry(8); for (let i = 0; i < 140; i++) { x.fillStyle = ['#2a2238', '#3a2a14', '#14283a'][(rr() * 3) | 0]; x.fillRect((rr() * 16 | 0) * 8 + 2, (rr() * 32 | 0) * 8 + 2, 4, 5); } }, [2, 3]);
+      const bldMat = new THREE.MeshStandardMaterial({ color: '#ffffff', map: winTex, emissiveMap: winTex, emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.9 });
+      const r = mulberry(21);
+      S.blocks = wpStrip(i => {
+        const g = new THREE.Group();
+        for (const sx of [-1, 1]) {
+          const w = 8, h = 14 + r() * 30, b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 11), bldMat); b.position.set(sx * 10.5, h / 2, 0); g.add(b);
+          for (let k = 0; k < 2; k++) {
+            const c = cols[(r() * cols.length) | 0], vert = r() > 0.5, sw = vert ? 0.14 : 1.6 + r() * 2.8, sh = vert ? 2.4 + r() * 4 : 0.14, y = 3 + r() * 8, z = (r() - 0.5) * 7;
+            const tube = new THREE.Mesh(new THREE.BoxGeometry(0.08, sh, sw), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(5) }));
+            tube.position.set(sx * 6.42, y, z); g.add(tube);
+            const box = new THREE.Mesh(new THREE.PlaneGeometry(sw + 0.5, sh + 0.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(0.35), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+            box.position.set(sx * 6.44, y, z); box.rotation.y = sx * -Math.PI / 2; g.add(box);
+            const refl = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.5, sw * 0.7), 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(0.9), alphaMap: S.fade, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+            refl.rotation.x = -Math.PI / 2; refl.position.set(sx * (4.3 - r() * 1.2), 0.015, z); g.add(refl);
+          }
+        }
+        return g;
+      }, 14, 12);
+      G.add(S.blocks.g);
+      // rain
+      const N = 2600, pos = new Float32Array(N * 6), rr = mulberry(9);
+      S.rain = { N, base: new Float32Array(N * 3) };
+      for (let i = 0; i < N; i++) { S.rain.base[i * 3] = (rr() - 0.5) * 26; S.rain.base[i * 3 + 1] = rr() * 14; S.rain.base[i * 3 + 2] = (rr() - 0.5) * 34 + 2; }
+      const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      S.rainGeo = rg; G.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#b8c4ff', transparent: true, opacity: 0.32, depthWrite: false })));
+      S.pl = [new THREE.PointLight('#ff2bd6', 18, 16, 1.4), new THREE.PointLight('#2bf0ff', 18, 16, 1.4)];
+      S.pl[0].position.set(-4, 5, 0); S.pl[1].position.set(4, 4, 2); G.add(...S.pl);
+      S.env = wpEnv(es => { wpEnvRoom(es, '#0a0612'); wpEnvPanel(es, '#ff2bd6', 3.5, 6, 10, [-12, 4, 0], [0, 2, 0]); wpEnvPanel(es, '#2bf0ff', 3.5, 6, 10, [12, 4, 3], [0, 2, 0]); wpEnvPanel(es, '#a64dff', 2, 20, 4, [0, 12, -10]); });
+      S.fog = new THREE.FogExp2('#120a1c', 0.03); S.exposure = 1.08;
+      S.shots = [
+        { t0: 0, t1: 4, from: [3.8, 2.6, 6.2], to: [3.0, 1.4, 5.0], look: [0, 0.5, 0], fov: 40 },
+        { t0: 4, t1: 8, from: [-4.4, 0.55, 1.6], to: [-4.2, 0.6, -0.8], look: [0, 0.6, 0.2], fov: 38 },
+      ];
+      return G;
+    },
+    update(S, t, dist) {
+      S.road.offset.y = -dist / 24; S.blocks.update(dist);
+      const p = S.rainGeo.attributes.position.array, b = S.rain.base, H = 14;
+      for (let i = 0; i < S.rain.N; i++) {
+        const y = wpRepeat(b[i * 3 + 1] - t * 13 * (8 / 8), H); const z = wpRepeat(b[i * 3 + 2] - dist * 0.0 + 18, 34) - 15;
+        p[i * 6] = b[i * 3]; p[i * 6 + 1] = y; p[i * 6 + 2] = z; p[i * 6 + 3] = b[i * 3] + 0.02; p[i * 6 + 4] = y + 0.55; p[i * 6 + 5] = z + 0.18;
+      }
+      S.rainGeo.attributes.position.needsUpdate = true;
+      S.pl[0].intensity = 18 + 6 * Math.sin(t * Math.PI * 2 / 2); S.pl[1].intensity = 18 + 6 * Math.cos(t * Math.PI * 2 / 4);
+    },
+  },
+
+  sunset: {
+    name: 'Gün batımı', desc: 'Retro günbatımı, ızgara yol, palmiyeler', dur: 8, speed: 26,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#2a0b4a', '#ff7a3d', '#120318']));
+      const sun = new THREE.Mesh(new THREE.CircleGeometry(38, 64), new THREE.ShaderMaterial({
+        fog: false, transparent: true, depthWrite: false,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec2 vUv; void main(){ vec3 c = mix(vec3(1.0,0.25,0.45), vec3(1.0,0.86,0.35), vUv.y); float y = vUv.y; float band = step(0.5, fract(y * 14.0)) ; float cut = y < 0.48 ? band * step(0.12 + (0.48 - y) * 0.5, fract(y * 14.0)) : 1.0; if (cut < 0.5) discard; gl_FragColor = vec4(c * 2.2, 1.0); }',
+      }));
+      sun.position.set(0, 14, -260); sun.scale.setScalar(1.25); G.add(sun);
+      const mtn = new THREE.MeshBasicMaterial({ color: '#1a0626', fog: false });
+      const r = mulberry(4);
+      for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(30 + r() * 30, 30 + r() * 40, 4), mtn); m.position.set((i - 9) * 34 + r() * 10, 6, -230 - r() * 30); G.add(m); }
+      const grid = wpCanvasTex(256, 256, (x, w, h) => { x.fillStyle = '#12021c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ff3df2'; x.lineWidth = 5; x.shadowColor = '#ff3df2'; x.shadowBlur = 12; x.strokeRect(0, 0, w, h); }, [40, 40]);
+      S.grid = grid;
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: grid, emissiveMap: grid, emissive: '#ffffff', emissiveIntensity: 1.6, roughness: 0.5 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; G.add(ground);
+      const tex = wpAsphalt({ lanes: 2, base: '#16141c', edge: '#ffd36b', dash: '#ffe9b8' }); S.road = tex; tex.repeat.set(1, 400 / 24);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0, 100); G.add(road);
+      const palmMat = new THREE.MeshBasicMaterial({ color: '#12030f' });
+      S.palms = wpStrip(i => {
+        const g = new THREE.Group(); const sx = i % 2 ? 9 : -9.5;
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 9, 6), palmMat); trunk.position.set(sx, 4.5, 0); trunk.rotation.z = sx > 0 ? -0.08 : 0.08; g.add(trunk);
+        for (let k = 0; k < 7; k++) { const leaf = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.55), palmMat); leaf.position.set(sx, 9, 0); leaf.rotation.set(0.3, k / 7 * Math.PI * 2, -0.5); leaf.translateX(1.6); g.add(leaf); }
+        return g;
+      }, 12, 26);
+      G.add(S.palms.g);
+      S.sunL = new THREE.DirectionalLight('#ff9a5a', 3.2); S.sunL.position.set(0, 6, -30); G.add(S.sunL);
+      S.env = wpEnv(es => { const sky = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'varying float h; void main(){ gl_FragColor = vec4(mix(vec3(1.0,0.45,0.25), vec3(0.25,0.05,0.4), clamp(h*1.6,0.0,1.0)) * (h < 0.0 ? 0.25 : 1.0), 1.0); }' })); es.add(sky); wpEnvPanel(es, '#ffb05a', 8, 8, 8, [0, 2, -26]); });
+      S.fog = new THREE.Fog('#3a0f3f', 60, 260); S.exposure = 1.0;
+      S.shots = [
+        { t0: 0, t1: 4, from: [-1.6, 0.55, 5.8], to: [-1.1, 0.5, 5.0], look: [0, 1.2, -3], fov: 44 },
+        { t0: 4, t1: 8, from: [3.4, 1.6, 5.2], to: [2.6, 1.2, 4.4], look: [0, 0.9, -1.5], fov: 42 },
+      ];
+      return G;
+    },
+    update(S, t, dist) { S.road.offset.y = -dist / 24; S.grid.offset.y = -dist / 10; S.palms.update(dist); },
+  },
+
+  drift: {
+    name: 'Pist drift', desc: 'Pistte yan yan, lastik dumanı', dur: 6, speed: 0,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#0d1424', '#ff8f5a', '#0b0b0d']));
+      S.world = new THREE.Group(); G.add(S.world);
+      const R = 11;
+      S.R = R;
+      const asphalt = wpAsphalt({ lanes: 1, base: '#202125', edge: '#202125', dash: '#202125' }); asphalt.repeat.set(8, 8);
+      const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.7 }));
+      ground.rotation.x = -Math.PI / 2; S.world.add(ground);
+      const kerbTex = wpCanvasTex(256, 32, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#e8e8e8' : '#d5001c'; x.fillRect(i * 32, 0, 32, h); } }, [60, 1]);
+      for (const rad of [R - 4.2, R + 4.2]) { const k = new THREE.Mesh(new THREE.RingGeometry(rad - 0.5, rad + 0.5, 128), new THREE.MeshStandardMaterial({ map: kerbTex, roughness: 0.6 })); k.rotation.x = -Math.PI / 2; k.position.y = 0.01; S.world.add(k); }
+      const marks = new THREE.Mesh(new THREE.RingGeometry(R - 1.1, R + 1.1, 128), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.35, depthWrite: false })); marks.rotation.x = -Math.PI / 2; marks.position.y = 0.012; S.world.add(marks);
+      const towerMat = new THREE.MeshStandardMaterial({ color: '#2b2e33', metalness: 0.5 });
+      const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(5) });
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, g = new THREE.Group(); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 14, 8), towerMat); p.position.y = 7; g.add(p); const h = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 0.3), headMat); h.position.y = 14; g.add(h); g.position.set(Math.cos(a) * 28, 0, Math.sin(a) * 28); g.lookAt(0, 0, 0); S.world.add(g); }
+      S.world.position.set(R, 0, 0); // car sits on the circle at the world's -x edge
+      // tyre smoke: deterministic puffs (loop-safe)
+      const sm = new THREE.TextureLoader(); void sm;
+      const puff = wpCanvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(235,235,240,.85)'); g.addColorStop(1, 'rgba(235,235,240,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+      S.puffs = []; const rr = mulberry(31);
+      for (let i = 0; i < 70; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: 0 })); G.add(m); S.puffs.push({ m, off: i / 70, side: i % 2 ? 1 : -1, jx: rr() - 0.5, jy: rr(), js: 0.7 + rr() * 0.6 }); }
+      S.env = wpEnv(es => { wpEnvRoom(es, '#1a1410'); wpEnvPanel(es, '#ffb07a', 4, 40, 6, [0, 6, -28]); wpEnvPanel(es, '#ffffff', 3, 4, 2, [20, 14, 0]); wpEnvPanel(es, '#ffffff', 3, 4, 2, [-20, 14, 0]); });
+      S.fog = new THREE.Fog('#2a2222', 30, 120); S.exposure = 1.0;
+      S.carYaw = 0.62; // sideways
+      S.shots = [
+        { t0: 0, t1: 3, from: [-3.6, 1.0, 5.2], to: [1.8, 0.8, 6.0], look: [0, 0.5, 0], fov: 42 },
+        { t0: 3, t1: 6, from: [5.6, 0.45, 1.6], to: [4.6, 0.6, -2.6], look: [0, 0.6, 0], fov: 40 },
+      ];
+      return G;
+    },
+    update(S, t) {
+      const w = Math.PI * 2 / 6; // one lap per loop
+      S.world.rotation.y = -w * t;
+      car.root.rotation.y = S.carYaw;
+      // smoke from the rear wheels, drifting outward and up
+      const rear = [new THREE.Vector3(-0.8, 0.3, -1.3), new THREE.Vector3(0.8, 0.3, -1.3)].map(v => v.applyAxisAngle(new THREE.Vector3(0, 1, 0), S.carYaw));
+      for (const P of S.puffs) {
+        const age = wpRepeat(t / 6 * 3 + P.off * 3, 1); // 0..1, each puff lives a third of the loop
+        const o = rear[P.side > 0 ? 1 : 0];
+        P.m.position.set(o.x + age * 3.5 + P.jx * age * 2, 0.25 + age * (0.8 + P.jy * 1.2), o.z - age * 5.5 + P.jx);
+        const s = (0.6 + age * 4.2) * P.js; P.m.scale.set(s, s, s);
+        P.m.material.opacity = Math.sin(Math.min(1, age * 4) * Math.PI / 2) * (1 - age) * 0.55;
+      }
+    },
+  },
+
+  showroom: {
+    name: 'Garaj sahnesi', desc: 'Karanlık salon, tavan ışıkları sırayla yanar', dur: 12, speed: 0,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#030304', '#08090b', '#030304']));
+      const floorM = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: 0.18, metalness: 0.4 }));
+      floorM.rotation.x = -Math.PI / 2; G.add(floorM);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.46, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color('#d5001c').multiplyScalar(3) })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.005; G.add(ring);
+      S.bars = [];
+      for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 7.5), new THREE.MeshBasicMaterial({ color: '#000' })); m.position.set((i - 4) * 0.9, 4.2, 0); G.add(m); S.bars.push(m); }
+      S.key = new THREE.RectAreaLight ? null : null;
+      S.top = new THREE.SpotLight('#ffffff', 0, 14, 0.7, 0.6, 1.2); S.top.position.set(0, 6, 0); S.top.target.position.set(0, 0, 0); G.add(S.top, S.top.target);
+      S.env = wpEnv(es => { wpEnvRoom(es, '#040405'); for (let i = 0; i < 9; i++) wpEnvPanel(es, '#ffffff', 3.2, 0.5, 9, [(i - 4) * 1.6, 7, 0], [(i - 4) * 1.6, 0, 0]); wpEnvPanel(es, '#d5001c', 1, 30, 0.4, [0, 0.4, -14]); });
+      S.fog = new THREE.FogExp2('#050506', 0.035); S.exposure = 1.0;
+      S.shots = [{ t0: 0, t1: 12, from: [0, 1.25, 7.2], to: [0, 1.25, 7.2], look: [0, 0.55, 0], fov: 36, ease: false, orbit: true }];
+      return G;
+    },
+    update(S, t) {
+      // light bars sweep on at the start of each loop and off just before it ends
+      S.bars.forEach((b, i) => { const on = Math.min(1, Math.max(0, (t - i * 0.12) / 0.25)) * Math.min(1, Math.max(0, (11.6 - t + i * 0.03) / 0.3)); b.material.color.setRGB(on * 2.6, on * 2.6, on * 2.7); });
+      S.top.intensity = 50 * Math.min(1, t / 1.2) * Math.min(1, (12 - t) / 0.4);
+    },
+  },
+};
+const WP_ORDER = ['highway', 'tunnel', 'neon', 'sunset', 'drift', 'showroom'];
+
+// ---------- enter / leave / tick
+function wpEnter(id) {
+  if (!car) return;
+  if (wp.on) wpLeave(true);
+  exitInside();
+  const S = { id };
+  const def = WP_SCENES[id];
+  wp.keep = { env: scene.environment, envI: scene.environmentIntensity, fog: scene.fog, exp: renderer.toneMappingExposure, cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, hemi: hemi.intensity, key: key.intensity, rim: rim.intensity, carRot: car.root.rotation.y, auto: controls.autoRotate, sLights: window.garaj?.S?.lights };
+  wp.G = def.build(S); wp.S = S; wp.id = id; wp.t = 0; wp.on = true;
+  scene.add(wp.G);
+  backdrop.visible = false; floor.visible = false; CS.group.visible = id === 'showroom';
+  scene.environment = S.env; scene.environmentIntensity = 1; scene.fog = S.fog;
+  renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure;
+  camera.far = 1200; camera.near = 0.05;
+  hemi.intensity = 0.08; key.intensity = id === 'sunset' ? 0.4 : id === 'drift' ? 0.9 : 0.15; rim.intensity = 0;
+  controls.enabled = false; controls.autoRotate = false;
+  wpWheelsOn(car, true);
+  window.garaj.S.lights = true;
+  document.documentElement.classList.add('wp-on');
+  document.body.classList.remove('panel-open');
+  wpBar(); wpClockDom(); wake(3);
+}
+function wpLeave(quiet) {
+  if (!wp.on) return;
+  scene.remove(wp.G);
+  wp.G.traverse(o => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); }); });
+  wp.S.env?.dispose?.();
+  const k = wp.keep;
+  scene.environment = k.env; scene.environmentIntensity = k.envI; scene.fog = k.fog; renderer.toneMappingExposure = k.exp;
+  hemi.intensity = k.hemi; key.intensity = k.key; rim.intensity = k.rim;
+  backdrop.visible = true; floor.visible = true; CS.group.visible = true; CS.dirty = true;
+  car.root.rotation.y = k.carRot || 0; car.root.position.set(0, 0, 0);
+  wpWheelsOn(car, false);
+  camera.position.copy(k.cam); controls.target.copy(k.tgt); camera.fov = k.fov; camera.far = 300; camera.near = 0.1; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  controls.enabled = true; controls.autoRotate = k.auto;
+  window.garaj.S.lights = !!k.sLights;
+  wp.on = false; wp.G = null; wp.S = null;
+  document.documentElement.classList.remove('wp-on');
+  $('#wpBar')?.remove(); $('#wpClock')?.remove();
+  resize(); wake(2);
+  if (!quiet) { tab = 'wall'; renderPanel(); }
+}
+// apply the scene at time t (seconds, wraps); aspect: of the target image
+function wpApply(t, aspect) {
+  const S = wp.S, def = WP_SCENES[wp.id];
+  t = wpRepeat(t, def.dur);
+  const dist = def.speed * t;
+  def.update(S, t, dist);
+  // wheels: whole turns per loop so the loop point is invisible
+  const ws = wpPrepWheels(car);
+  for (const w of ws) {
+    const turns = def.speed ? Math.max(1, Math.round(def.speed * def.dur / (Math.PI * 2 * w.r))) : (wp.id === 'drift' ? 18 : 0);
+    w.pivot.rotation.x = turns * Math.PI * 2 * t / def.dur;
+  }
+  // a little life in the body: tiny road vibration
+  if (def.speed) car.body && (car.body.position.y = 0.004 * Math.sin(t * 37) + 0.003 * Math.sin(t * 23.3));
+  const c = wpShotCam(S, t, def.dur);
+  let p = c.p;
+  const sh = S.shots.find(s => t >= s.t0 && t < s.t1) || S.shots[0];
+  if (sh.orbit) { const a = t / def.dur * Math.PI * 2 + 0.6, d = 7.2; p = [Math.sin(a) * d, 1.25 + 0.2 * Math.sin(a * 2), Math.cos(a) * d]; }
+  const pos = wpFit(p, c.l, c.fov, aspect, 2.45);
+  if (c.whip > 0) { const side = new THREE.Vector3(...c.l).sub(pos).cross(new THREE.Vector3(0, 1, 0)).normalize(); pos.addScaledVector(side, c.whip * 1.6); }
+  camera.fov = c.fov; camera.position.copy(pos); camera.lookAt(...c.l);
+  // portrait: put the car in the lower part, leave room for the clock
+  if (aspect < 0.8) { const W = 1000, H = Math.round(W / aspect); camera.setViewOffset(W, H, 0, -H * 0.09, W, H); }
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure * (1 + c.flash * 2.6);
+  S.lights = true;
+}
+function wpTick(step) { wp.t += step; wpApply(wp.t, camera.aspect); }
+
+// ---------- UI: panel tab, floating bar, clock preview
+function renderWallTab() {
+  const P = $('#pbody');
+  P.innerHTML = `
+    <section><h3>Canlı duvar kâğıtları</h3><p class="hint">Senin araban, seçtiğin renk ve jantlarla gerçek 3D sahnelerde. Birine dokun, canlı önizle. Beğendiğinde “Duvar kâğıdı yap” de: sahne kusursuz dönen bir videoya çevrilir ve kilit ekranında, ana ekranda oynar.</p>
+    <div class="cards wpcards">${WP_ORDER.map(id => `<button class="card ${cfg.wpScene === id ? 'on' : ''}" data-wp="${id}"><b>${WP_SCENES[id].name}</b><span>${WP_SCENES[id].desc}</span></button>`).join('')}
+    <button class="card" data-wp="turntable"><b>Dönen araba</b><span>Sade stüdyo, araba yavaşça döner. En az pil harcar.</span></button></div></section>
+    ${wpClockControls()}`;
+}
+function wpClockControls() {
+  return `<section><h3>Saat</h3>
+    <h4>Stil</h4>${seg('clockStyle', WP_CLOCK_STYLES, cfg.clockStyle)}
+    <h4>Renk</h4>${seg('clockColor', WP_CLOCK_COLORS, cfg.clockColor)}
+    <h4>Konum</h4>${seg('clockPos', WP_CLOCK_POS, cfg.clockPos)}
+    <h4>Boyut</h4>${seg('clockSize', WP_CLOCK_SIZE, cfg.clockSize)}
+    <h4>Nerede görünsün</h4>${seg('clockWhere', WP_CLOCK_WHERE, cfg.clockWhere)}
+    <div class="row"><button class="btn ${cfg.clockDate ? 'on' : ''}" id="clockDate">Tarihi göster</button></div>
+    <p class="hint">Samsung kilit ekranı kendi saatini de gösterir. Kilit ekranında iki saat görmek istemezsen “Sadece ana ekran”ı seç ya da saati ortaya / alta al.</p></section>`;
+}
+function wpClockColor() {
+  if (cfg.clockColor !== 'paint') return cfg.clockColor;
+  return currentColor()?.hex || '#ffffff';
+}
+const WP_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const WP_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function wpClockDom() {
+  let el = $('#wpClock');
+  if (!wp.on) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'wpClock'; document.body.appendChild(el); clearInterval(wpClockDom.timer); wpClockDom.timer = setInterval(() => wp.on && wpClockDom(), 5000); }
+  const d = new Date(), hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+  const date = `${d.getDate()} ${WP_MONTHS[d.getMonth()]} ${WP_DAYS[d.getDay()]}`;
+  el.className = `st-${cfg.clockStyle} pos-${cfg.clockPos} sz-${cfg.clockSize}`;
+  el.style.setProperty('--cc', wpClockColor());
+  el.innerHTML = cfg.clockStyle === 'none' ? '' : cfg.clockStyle === 'stack'
+    ? `${cfg.clockDate ? `<small>${date}</small>` : ''}<b>${hh}</b><b>${mm}</b>`
+    : cfg.clockStyle === 'mono' ? `${cfg.clockDate ? `<small>${date}</small>` : ''}<b><i>88:88</i>${hh}:${mm}</b>`
+      : `${cfg.clockDate ? `<small>${date}</small>` : ''}<b>${hh}:${mm}</b>${cfg.clockStyle === 'race' ? '<u></u>' : ''}`;
+}
+function wpBar() {
+  $('#wpBar')?.remove();
+  const b = document.createElement('div'); b.id = 'wpBar';
+  b.innerHTML = `<button id="wpPrev" aria-label="Önceki sahne">${icon('chevL')}</button><div><b>${WP_SCENES[wp.id].name}</b><span>Canlı önizleme</span></div><button id="wpNext" aria-label="Sonraki sahne">${icon('chevR')}</button>
+    <button id="wpMake" class="go">Duvar kâğıdı yap</button><button id="wpClockBtn" aria-label="Saat">${icon('clock')}</button><button id="wpExit" aria-label="Çık">${icon('close')}</button>`;
+  document.body.appendChild(b);
+  const step = d => { const i = (WP_ORDER.indexOf(wp.id) + d + WP_ORDER.length) % WP_ORDER.length; cfg.wpScene = WP_ORDER[i]; save(); wpEnter(WP_ORDER[i]); };
+  $('#wpPrev').onclick = () => step(-1); $('#wpNext').onclick = () => step(1);
+  $('#wpExit').onclick = () => wpLeave();
+  $('#wpMake').onclick = () => wpMake();
+  $('#wpClockBtn').onclick = () => { tab = 'wall'; renderPanel(); document.body.classList.add('panel-open'); $('#pbody').scrollTop = 99999; };
+}
+
+// ---------- recording: MP4 (H.264) with 3-sample motion blur, seamless loop
+async function wpEncoderConfig(w, h) {
+  if (!('VideoEncoder' in window)) return null;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640033']) {
+    const c = { codec, width: w, height: h, bitrate: 7_000_000, framerate: 30, avc: { format: 'avc' } };
+    try { const s = await VideoEncoder.isConfigSupported(c); if (s.supported) return c; } catch (e) { }
+  }
+  return null;
+}
+async function wpRecord(onProg) {
+  const def = WP_SCENES[wp.id];
+  const sw = Math.min(screen.width, screen.height) || 400, shh = Math.max(screen.width, screen.height) || 860;
+  const W = 720, H = Math.round(W * shh / sw / 2) * 2;
+  const fps = window.__wpFps || 30, sub = window.__wpSub || 3, N = Math.round(def.dur * fps);
+  const cfgE = await wpEncoderConfig(W, H);
+  if (!cfgE) throw new Error('Bu cihaz video kodlamayı desteklemiyor');
+  const { Muxer, ArrayBufferTarget } = await import(window.GARAJ_MUXER_URL || 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs');
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
+  let encErr = null;
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { encErr = e; } });
+  enc.configure(cfgE);
+  // render at W x H off the visible canvas size; the user sees a still while it records
+  const cvEl = renderer.domElement;
+  const keepDpr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  composer?.setSize(W, H); if (maskRT) { maskRT.setSize(W / 2, H / 2); bloomComposer.setSize(W / 2, H / 2); }
+  camera.aspect = W / H;
+  const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ax = acc.getContext('2d');
+  wp.rec = true;
+  try {
+    for (let f = 0; f < N; f++) {
+      for (let s = 0; s < sub; s++) {
+        wpApply((f + (s + 0.5) / sub - 0.5) / fps, W / H);
+        updateVisuals(0.0001, false); renderFrame();
+        ax.globalAlpha = 1 / (s + 1); ax.drawImage(cvEl, 0, 0);
+      }
+      ax.globalAlpha = 1;
+      const vf = new VideoFrame(acc, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      enc.encode(vf, { keyFrame: f % fps === 0 }); vf.close();
+      if (encErr) throw encErr;
+      if (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 0));
+      if (f % 3 === 0) { onProg?.(f / N); await new Promise(r => setTimeout(r, 0)); }
+    }
+    await enc.flush(); enc.close();
+    muxer.finalize();
+    return new Uint8Array(muxer.target.buffer);
+  } finally {
+    wp.rec = false;
+    renderer.setPixelRatio(keepDpr); resize();
+  }
+}
+function wpClockJSON() {
+  return JSON.stringify({ style: cfg.clockStyle, color: wpClockColor(), pos: cfg.clockPos, size: cfg.clockSize, date: !!cfg.clockDate, where: cfg.clockWhere });
+}
+async function wpMake() {
+  if (!wp.on || wp.busy) return;
+  wp.busy = true;
+  const pill = $('#wfPill'), set = (t, p) => { pill.hidden = false; $('#wfTxt').textContent = t; $('#wfBar').style.width = (p || 0) + '%'; };
+  const cvEl = renderer.domElement; let cover = null;
+  try {
+    renderFrame(); const r = cvEl.getBoundingClientRect();
+    cover = new Image(); cover.src = cvEl.toDataURL('image/jpeg', 0.9);
+    Object.assign(cover.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: 1, pointerEvents: 'none', objectFit: 'cover' });
+    cvEl.parentNode.insertBefore(cover, cvEl.nextSibling); cvEl.style.visibility = 'hidden';
+    set('Duvar kâğıdı hazırlanıyor… %0', 0);
+    const bytes = await wpRecord(p => set(`Duvar kâğıdı hazırlanıyor… %${Math.round(p * 100)}`, p * 100));
+    if (window.AndroidBridge?.saveWallChunk) {
+      set('Kaydediliyor…', 100);
+      const CH = 512 * 1024, n = Math.ceil(bytes.length / CH);
+      for (let i = 0; i < n; i++) {
+        const part = bytes.subarray(i * CH, (i + 1) * CH); let bin = ''; for (let k = 0; k < part.length; k += 0x8000) bin += String.fromCharCode.apply(null, part.subarray(k, k + 0x8000));
+        window.AndroidBridge.saveWallChunk(i, n, btoa(bin));
+        if (i % 4 === 3) await new Promise(r => setTimeout(r, 0));
+      }
+      window.AndroidBridge.wallDone(wp.id, wpClockJSON());
+      set('Hazır. Duvar kâğıdı olarak seç', 100);
+      window.AndroidBridge.setWallpaper();
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+      a.download = `Garaj911-${wp.id}.mp4`; document.body.appendChild(a); a.click(); a.remove();
+      set('Video indirildi (MP4, kusursuz döngü)', 100);
+    }
+    window.__wpLastBytes = bytes.length;
+  } catch (e) {
+    console.error(e); set('Duvar kâğıdı yapılamadı: ' + (e.message || e), 0);
+  } finally {
+    cvEl.style.visibility = ''; cover?.remove(); wp.busy = false; wake(2);
+    setTimeout(() => { $('#wfPill').hidden = true; }, 2500);
+  }
+}
+// clock-only changes reach the wallpaper without re-recording
+function wpSyncClock() { try { window.AndroidBridge?.wallClock?.(wpClockJSON()); } catch (e) { } if (wp.on) wpClockDom(); }
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-wp]'); if (c) {
+    const id = c.dataset.wp;
+    if (id === 'turntable') { try { window.AndroidBridge?.wallMode?.('frames', wpClockJSON()); window.AndroidBridge?.setWallpaper?.(); } catch (er) { } toast('Dönen araba duvar kâğıdı seçildi'); return; }
+    cfg.wpScene = id; save(); wpEnter(id); return;
+  }
+  if (e.target.closest('#clockDate')) { cfg.clockDate = !cfg.clockDate; save(); wpSyncClock(); if (tab === 'wall') renderWallTab(); }
+}, true);
+
 applyEnv();
 renderPanel();
 resize();
@@ -2482,7 +3144,7 @@ if (MODE === 'float') setupFloat();
 await loadCar();
 if (MODE !== 'app') document.body.classList.remove('panel-open');
 requestAnimationFrame(frame);
-window.garaj = { widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
+window.garaj = { wp, wpRecord, widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
 }
 
 </script>

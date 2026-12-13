@@ -18,7 +18,18 @@ import android.view.SurfaceHolder
  * Ekran kapalıyken ya da duvar kâğıdı görünmüyorken hiç çizim yapmaz; görünürken saniyede 12 kare.
  */
 class CarWallpaperService : WallpaperService() {
-    override fun onCreateEngine(): Engine = CarEngine()
+    override fun onCreateEngine(): Engine =
+        if (WallStore.mode(applicationContext) == "video" && WallStore.video(applicationContext).exists()) VideoEngine() else CarEngine()
+
+    /** Sahne videosu + canlı saat (VideoWallEngine). */
+    inner class VideoEngine : Engine() {
+        private val v = VideoWallEngine(this@CarWallpaperService, this)
+        override fun onSurfaceCreated(holder: SurfaceHolder) { super.onSurfaceCreated(holder); v.surfaceCreated(holder) }
+        override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) { super.onSurfaceChanged(holder, format, width, height); v.surfaceChanged(width, height) }
+        override fun onVisibilityChanged(visible: Boolean) { v.visibility(visible) }
+        override fun onSurfaceDestroyed(holder: SurfaceHolder) { v.destroy(); super.onSurfaceDestroyed(holder) }
+        override fun onDestroy() { v.destroy(); super.onDestroy() }
+    }
 
     inner class CarEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
@@ -48,6 +59,21 @@ class CarWallpaperService : WallpaperService() {
             cacheIdx = i
         }
 
+        private var clockBmp: android.graphics.Bitmap? = null
+        private var clockKey = ""
+        private fun drawClock(c: Canvas, w: Int, h: Int) {
+            val ck = WallStore.clock(applicationContext)
+            if (ck.style == "none") return
+            if (ck.where != "both") {
+                val km = getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager
+                if ((ck.where == "lock") != km.isKeyguardLocked) return
+            }
+            val cal = java.util.Calendar.getInstance()
+            val key = "${cal.get(java.util.Calendar.HOUR_OF_DAY)}:${cal.get(java.util.Calendar.MINUTE)}|${WallStore.version(applicationContext)}|$w"
+            if (key != clockKey) { clockBmp?.recycle(); clockBmp = ClockPainter.paint(w, (w * 0.62f).toInt(), ck); clockKey = key }
+            clockBmp?.let { c.drawBitmap(it, 0f, h * ClockPainter.topFrac(ck), null) }
+        }
+
         private fun draw() {
             val holder = surfaceHolder
             val c: Canvas = try { holder.lockCanvas() } catch (e: Exception) { null } ?: return
@@ -71,6 +97,7 @@ class CarWallpaperService : WallpaperService() {
                 val dst = RectF((w - bw) / 2, cy - bh / 2, (w + bw) / 2, cy + bh / 2)
                 paint.alpha = 255; c.drawBitmap(a, null as Rect?, dst, paint)
                 cacheB?.let { paint.alpha = (f * 255).toInt(); c.drawBitmap(it, null as Rect?, dst, paint); paint.alpha = 255 }
+                drawClock(c, w.toInt(), h.toInt())
             } finally {
                 try { holder.unlockCanvasAndPost(c) } catch (e: Exception) { }
             }

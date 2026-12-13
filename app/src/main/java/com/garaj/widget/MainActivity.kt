@@ -108,6 +108,27 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun frameSig(): String = FrameStore.sigOrDefault(applicationContext)
 
+        // ---- canlı duvar kâğıdı: sahne videosu parça parça gelir, saat ayarı ayrı saklanır
+        @JavascriptInterface
+        fun saveWallChunk(index: Int, total: Int, base64: String) {
+            WallStore.writeChunk(applicationContext, index, total, Base64.decode(base64, Base64.DEFAULT))
+        }
+
+        @JavascriptInterface
+        fun wallDone(scene: String, clockJson: String) {
+            WallStore.setClock(applicationContext, clockJson)
+            WallStore.setMode(applicationContext, "video", scene)
+        }
+
+        @JavascriptInterface
+        fun wallClock(clockJson: String) { WallStore.setClock(applicationContext, clockJson) }
+
+        @JavascriptInterface
+        fun wallMode(mode: String, clockJson: String) {
+            WallStore.setClock(applicationContext, clockJson)
+            WallStore.setMode(applicationContext, if (mode == "video") "video" else "frames")
+        }
+
         @JavascriptInterface
         fun setWallpaper() {
             runOnUiThread {
