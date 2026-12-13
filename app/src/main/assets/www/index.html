@@ -534,6 +534,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
@@ -754,7 +755,7 @@ const CS = (() => {
     set strength(v) { depthMat.userData.darkness.value = 1.5 * v; this.dirty = true; },
     update() {
       const hide = [];
-      scene.traverse(o => { if (o.visible && (o.isSprite || o.isPoints || o.isLine)) { hide.push(o); o.visible = false; } });
+      scene.traverse(o => { if (o.visible && (o.isSprite || o.isPoints || o.isLine || o.userData.noCS)) { hide.push(o); o.visible = false; } });
       for (const o of [backdrop, floor, plane]) if (o.visible) { hide.push(o); o.visible = false; }
       const fog = scene.fog; scene.fog = null;
       const prevTarget = renderer.getRenderTarget(), prevAlpha = renderer.getClearAlpha(), prevColor = renderer.getClearColor(new THREE.Color());
@@ -1825,9 +1826,9 @@ function setupComposer() {
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.12, 0.0);
   bloomComposer.addPass(bloom);
   combine = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, tBloom: { value: null }, uK: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, tBloom: { value: null }, uK: { value: 0 }, uGrain: { value: 0 }, uT: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D tDiffuse, tBloom; uniform float uK; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c.rgb)) || any(isinf(c.rgb))) c.rgb = vec3(0.0); c.rgb = min(c.rgb, vec3(40.0)); if (uK > 0.0) { vec3 g = max(texture2D(tBloom, vUv).rgb - 0.004, 0.0) * uK; c.rgb += g; c.a = max(c.a, clamp(dot(g, vec3(0.5, 0.4, 0.1)), 0.0, 1.0)); } gl_FragColor = c; }',
+    fragmentShader: 'uniform sampler2D tDiffuse, tBloom; uniform float uK, uGrain, uT; varying vec2 vUv; float hsh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c.rgb)) || any(isinf(c.rgb))) c.rgb = vec3(0.0); c.rgb = min(c.rgb, vec3(40.0)); if (uK > 0.0) { vec3 g = max(texture2D(tBloom, vUv).rgb - 0.004, 0.0) * uK; c.rgb += g; c.a = max(c.a, clamp(dot(g, vec3(0.5, 0.4, 0.1)), 0.0, 1.0)); } if (uGrain > 0.0) c.rgb *= 1.0 + (hsh(vUv * 1543.0 + uT) - 0.5) * uGrain; gl_FragColor = c; }',
   });
   composer.addPass(combine);
   composer.addPass(new OutputPass());
@@ -2934,7 +2935,102 @@ const WP_SCENES = {
     },
   },
 };
-const WP_ORDER = ['highway', 'tunnel', 'neon', 'sunset', 'drift', 'showroom'];
+
+// ---------- real footage scenes: a real video behind, the user's car composited into it
+// Camera matched to the footage (field of view, height, tilt), light and reflections taken from the video itself,
+// soft contact shadow on the real road, planar reflection on wet asphalt, film grain to match the camera.
+// camera shake measured from each video (frame-to-frame image motion, slow drift removed), in radians per frame [yaw, pitch]
+const WP_SHAKE = {"sunset":[0.0057,0.0036,0.0039,0.0041,0.002,0.0047,-0.0,0.0052,-0.0021,0.0058,-0.0013,0.0068,-0.0007,0.0063,-0.0003,0.0056,0.0003,0.0051,0.0007,0.005,0.0006,0.0047,0.0009,0.0048,0.0011,0.0047,0.0013,0.0049,0.0014,0.005,0.0014,0.0051,0.0016,0.0053,0.0016,0.0054,0.0016,0.0053,0.0017,0.0053,0.0017,0.0053,0.0016,0.0053,0.0012,0.0052,0.0009,0.0054,-0.0004,0.0048,-0.0009,0.0039,-0.0003,0.0004,0.0009,-0.0036,0.002,-0.0085,0.0025,-0.0083,0.002,-0.0079,0.0009,-0.0079,0.0003,-0.0079,-0.001,-0.0083,-0.0023,-0.0087,-0.0025,-0.0084,-0.0014,-0.0082,-0.0001,-0.0081,0.0014,-0.0082,0.0015,-0.0071,0.0018,-0.0059,0.002,-0.0045,0.002,-0.0032,0.0023,-0.002,0.0018,-0.0012,0.0017,-0.0003,0.0013,0.0006,0.0009,0.0016,0.0004,0.0026,-0.0002,0.0035,-0.0011,0.0043,-0.0023,0.0054,-0.0034,0.0061,-0.0051,0.0067,-0.0037,0.0078,-0.0034,0.006,-0.0024,0.0043,-0.0022,0.001,-0.002,-0.0005,-0.0021,-0.0018,-0.0017,-0.0028,-0.0017,-0.0035,-0.0039,-0.0061,-0.0053,-0.0079,-0.0041,-0.0064,-0.0028,-0.0048,-0.0016,-0.0031,-0.0005,-0.0014,0.0007,0.0004,0.0019,0.0022,0.003,0.0041,0.0042,0.0059,0.0054,0.0076,0.0066,0.0092,0.0041,0.008,0.0035,0.0065,0.0029,0.0029,0.0028,-0.0005,0.0022,-0.0017,0.0024,-0.0016,0.0009,-0.0031,-0.0,-0.0038,-0.0009,-0.0049,-0.0021,-0.006,-0.0017,-0.0055,-0.0013,-0.0051,-0.0002,-0.006,0.0002,-0.0055,0.0007,-0.0049,0.0009,-0.0042,0.001,-0.0034,0.0012,-0.0026,0.001,-0.0019,0.001,-0.0013,0.0009,-0.0007,0.0006,-0.0,0.0002,0.0005,-0.0006,0.0011,-0.0015,0.0017,-0.0024,0.0023,-0.0035,0.0029,-0.0048,0.0038,-0.0033,0.0048,-0.0019,0.0059,-0.0004,0.007,0.0007,0.0049,0.0014,0.0036,0.001,0.0028,0.0004,0.0021,-0.0001,0.0013,-0.0001,0.0012,0.0002,0.0014,0.0007,0.0019,0.0012,0.0025,0.0017,0.003,0.0018,0.0034,0.0016,0.0035,0.0018,0.0039,0.0017,0.0046,0.0018,0.0051,0.0013,0.005,0.0015,0.0054,-0.0007,0.0034,-0.0004,0.0035,-0.0005,0.002,-0.0012,-0.0023,-0.002,-0.0053,-0.0022,-0.0068,-0.0021,-0.0066,-0.0022,-0.0062,-0.0024,-0.0059,-0.0024,-0.0055,-0.0022,-0.005,-0.001,-0.0054,0.0002,-0.0059,0.0014,-0.0065,0.0014,-0.0059,0.0012,-0.005,0.0012,-0.0041,0.0011,-0.0032,0.0007,-0.0025,0.0005,-0.0019,0.0001,-0.0013,-0.0002,-0.0009,-0.0005,-0.0,-0.0006,0.0008,-0.0009,0.0016,-0.0013,0.0025,-0.0019,0.0034,-0.0025,0.0043,-0.0032,0.0051,-0.0033,0.0038,-0.0046,0.0007,-0.0036,0.0018,-0.0038,0.0009,-0.0032,0.0003,-0.0025,-0.0001,-0.0016,-0.0002,-0.0008,-0.0,-0.0001,0.0001,0.0005,0.0002,0.0009,0.0002,0.0011,0.0002,0.0013,0.0003,0.0016,0.0006,0.0018,0.0008,0.002,0.0011,0.002,0.0013,0.0023,0.0014,0.0023,0.0016,0.0022,0.0017,0.0021,0.0018,0.0021,0.0018,0.002,0.0018,0.0021,0.0018,0.0023,0.0018,0.0022,0.0019,0.0021,0.0018,0.002,0.0012,0.0016,-0.0004,0.0018,-0.0013,0.0021,-0.0015,0.0022,-0.0012,0.0019,-0.0009,0.0014,-0.0009,0.0009,-0.0008,0.0002,-0.0008,-0.0008,-0.0013,-0.0019,-0.0015,-0.0032,-0.0023,-0.0029,-0.0011,-0.0021,-0.0012,-0.0012,-0.0015,-0.0003,-0.0018,-0.0,-0.0003,0.0002,0.0012,0.0001,0.0027,0.0001,0.0041,-0.0,0.0057,-0.0003,0.0072,-0.0006,0.0087,-0.001,0.0061,-0.0013,0.004,-0.0016,0.0019,-0.0024,-0.0009,-0.0025,-0.0025,-0.003,-0.0051,-0.0016,-0.0031,-0.0002,-0.001,0.0006,-0.0013,0.0012,-0.0019,0.0021,-0.0019,0.0028,-0.0015,0.0031,-0.0009,0.0034,-0.0004,0.0035,0.0002,0.0037,0.0008,0.0036,0.0012,0.0033,0.0014,0.0023,0.001,0.0012,0.0005,-0.0,-0.0003,-0.0006,-0.0006,-0.0013,-0.001,-0.0019,-0.0011,-0.0025,-0.0012,-0.0028,-0.0012,-0.0037,-0.0016,-0.0028,-0.0013,-0.002,-0.0009,-0.0036,-0.003,-0.0039,-0.0041,-0.0033,-0.0038,-0.0025,-0.003,-0.0016,-0.0019,-0.0006,-0.001,0.0003,-0.0001,0.0011,0.0006,0.0017,0.0009,0.0019,0.0006,0.0019,0.0005,0.0015,0.0008,0.0022,0.0004,0.002,0.0017,0.0019,0.003,0.0016,0.0045,0.0012,0.0059,0.001,0.0057,0.001,0.0053,0.001,0.0047,0.0007,0.0038,-0.0001,0.0036,0.0002,0.0032,-0.0008,0.001,-0.0015,-0.0008,-0.0025,-0.0022,-0.003,-0.0038,-0.0032,-0.0042,-0.0027,-0.004,-0.0023,-0.0042,-0.0016,-0.0039,-0.0011,-0.0034,-0.0011,-0.0031,-0.0008,-0.0026,-0.0006,-0.0022,-0.0003,-0.0017,-0.0003,-0.0014,-0.0,-0.0009,0.0003,-0.0004,0.0004,0.0,0.0001,0.0001,0.0004,0.0006,0.0007,0.001,0.0012,0.0015,0.0011,0.0017,0.001,0.0019,0.0013,0.0023,0.0018,0.0028,0.0024,0.0032,0.0021,0.0028,0.0027,0.0027,0.0012,-0.0006,-0.0011,-0.0046,-0.0015,-0.0051,-0.0019,-0.0051,-0.0026,-0.0052,-0.0029,-0.0047,-0.0037,-0.0051,-0.004,-0.0053,-0.0043,-0.0052,-0.0043,-0.0047,-0.0041,-0.0045,-0.0037,-0.0043,-0.0034,-0.0042,-0.003,-0.0039,-0.0026,-0.0034,-0.0022,-0.003,-0.0018,-0.0029,-0.0019,-0.0027,-0.0016,-0.0028],"tunnel":[-0.0007,0.0013,-0.0007,0.0007,-0.0008,0.0004,-0.0007,0.0001,-0.0006,0.0,-0.0005,0.0003,-0.0005,0.0006,-0.0004,0.0006,0.0,0.0005,0.0002,0.0002,0.0007,-0.0007,0.001,-0.0016,0.0011,-0.0017,0.0012,-0.0007,0.0011,0.0007,0.001,0.0019,0.001,0.0016,0.0009,0.0003,0.0008,-0.0009,0.0006,-0.0009,0.0003,0.0001,0.0002,0.001,0.0001,0.0013,0.0001,0.0,-0.0001,-0.0006,-0.0001,0.0,0.0,0.0009,-0.0001,0.0007,-0.0002,-0.001,-0.0001,-0.0014,-0.0001,-0.0009,-0.0001,-0.0009,-0.0001,-0.0011,-0.0002,-0.0011,-0.0002,-0.0011,-0.0002,-0.0018,-0.0001,-0.0018,-0.0001,-0.0006,0.0,0.0003,0.0001,0.0008,-0.0001,0.0005,-0.0001,-0.0001,0.0002,-0.0008,0.0003,-0.0008,0.0003,-0.0001,0.0003,0.0008,0.0003,0.0015,0.0004,0.0015,0.0005,0.0013,0.0005,0.0016,0.0004,0.002,0.0004,0.0019,0.0003,0.0012,0.0002,0.0008,0.0002,0.0001,0.0001,-0.0004,0.0,-0.0005,-0.0002,-0.0006,-0.0002,-0.0002,-0.0003,0.0007,-0.0003,0.0009,-0.0001,0.0005,-0.0,-0.0,0.0001,0.0,0.0002,0.0002,0.0001,-0.0005,0.0001,-0.0019,0.0001,-0.0026,0.0002,-0.0023,0.0002,-0.0013,0.0,0.0001,-0.0001,0.0012,-0.0002,0.0015,-0.0004,-0.0004,-0.0006,-0.0012,-0.0009,-0.0,-0.0012,0.0017,-0.0012,0.0022,-0.001,0.0009,-0.001,-0.0004,-0.0009,-0.0008,-0.0007,-0.0007,-0.0004,-0.0008,-0.0003,-0.0017,-0.0002,-0.0028,-0.0,-0.003,0.0002,-0.0023,0.0002,-0.0012,0.0005,0.0,0.0007,0.0004,0.0008,0.0004,0.0008,0.0007,0.0008,0.0013,0.0008,0.0012,0.0008,0.001,0.0007,0.0005,0.0007,-0.0001,0.0006,-0.0,0.0005,0.0003,0.0004,0.001,0.0003,0.0019,0.0002,0.0028,0.0001,0.003,-0.0001,0.002,-0.0,0.0006,-0.0002,-0.0,-0.0003,0.0,-0.0003,-0.0006,-0.0006,-0.0017,-0.0009,-0.0019,-0.0009,-0.0009,-0.0011,0.0007,-0.0013,0.0021,-0.0015,0.0027,-0.0013,0.0002,-0.0013,0.0004,-0.0013,-0.0015,-0.0011,-0.0004,-0.0011,0.0,-0.0003,0.0017,0.0004,-0.0001,0.0013,-0.0028,0.0018,-0.0026,0.0022,-0.0013,0.0025,-0.0006,0.0024,-0.0007,0.0023,-0.0002,0.0023,0.0008,0.0022,0.0019,0.0022,0.0026,0.0021,0.0015,0.0017,-0.0012,0.0012,-0.0014,0.0009,-0.0003,0.0005,0.0008,0.0002,0.0013,0.0,0.0017,-0.0003,0.0012,-0.0007,0.0007,-0.001,0.0006,-0.0014,0.0003,-0.0016,-0.0007,-0.0019,-0.0013,-0.0021,-0.0008,-0.0022,0.0001,-0.0022,0.0009,-0.002,0.0013,-0.0017,0.0005,-0.0013,-0.0008,-0.0011,-0.0016,-0.0009,-0.0018,-0.0006,-0.0014,-0.0004,-0.0004,-0.0002,0.0004,0.0,0.0003,0.0002,-0.0003,0.0003,-0.0008,0.0005,-0.0011,0.0006,-0.0014,0.0006,-0.001,0.0005,-0.0001,0.0004,0.0002,0.0004,-0.0001,0.0005,-0.0001,0.0006,0.0,0.0006,0.0003,0.0005,-0.0,0.0004,0.0,0.0003,0.0009,0.0003,0.0022,0.0003,0.0024,0.0007,0.0008,0.0008,0.0012,0.0006,0.0011,0.0004,0.0023,0.0006,0.0025,0.0005,0.0031,0.0004,-0.0002,-0.0,-0.0029,-0.0001,-0.0033,-0.0003,-0.0029,-0.0003,-0.0021,-0.0004,-0.0011,-0.0005,-0.001,-0.0007,-0.0021,-0.0006,-0.0018,-0.0005,-0.0015,-0.0003,-0.0025,-0.0003,-0.0019,-0.0002,-0.0003,0.0001,0.0001,0.0,0.0028,0.0005,0.0022,0.0008,0.0024,0.001,0.0008,0.0012,-0.0007,0.0015,-0.0004,0.0016,0.0006,0.0018,0.0013,0.0019,0.0021,0.0019,0.0023,0.0012,0.0011,0.0004,-0.0004,-0.0005,-0.0014,-0.0007,-0.0014,-0.0011,-0.0004,-0.0014,0.0009,-0.0015,0.0019,-0.0019,0.0021,-0.0022,0.0013,-0.0021,-0.0003,-0.0018,-0.0012,-0.0014,-0.0015,-0.0012,-0.0013,-0.001,-0.0007,-0.0007,0.0004,-0.0006,0.0017,-0.0005,0.0029,-0.0001,0.0026,0.0002,0.0014,0.0005,0.001,0.0006,0.0011,0.0008,0.0012,0.0009,0.0007,0.001,-0.0007,0.0011,-0.0006,0.0013,0.0004,0.0014,0.0019,0.0014,0.0028,0.0013,0.0011,0.0002,-0.0029,0.0,-0.0031,0.0001,-0.0017,0.0002,-0.0005,0.0002,-0.0,0.0002,0.0005,0.0003,0.001,0.0001,-0.0003,-0.0001,-0.0012,-0.0001,-0.0005,0.0001,0.0001,0.0003,0.0006,0.0003,-0.0006,0.0004,-0.001,0.0004,0.0011,0.0003,0.003,0.0002,0.0027,-0.0003,0.0,-0.0007,-0.001,-0.0008,-0.001,-0.0009,-0.0013,-0.0012,-0.0024,-0.0013,-0.0023,-0.0012,-0.0015,-0.001,-0.0003,-0.0008,0.0006,-0.0008,0.0013,-0.0006,0.0018,-0.0001,0.0023,0.0005,0.0007,0.0008,0.0015,0.0008,0.002,0.001,0.0037,0.0012,0.0048,0.0019,0.004,0.0019,0.0012,0.0011,-0.0012,0.0014,-0.0003,0.001,-0.0005,0.0009,0.0005,0.001,0.0008,0.0006,0.0001,0.0006,0.0007,0.0004,0.0017,0.0004,0.0028,0.0007,0.0026,0.0005,0.0021,0.0004,0.0022,0.0004,0.0038,0.0004,0.0045,-0.0002,0.0014,-0.0001,0.0006,-0.0007,-0.0008,-0.0007,-0.0005,-0.0006,-0.0004,-0.0009,-0.002,-0.0011,-0.0017,-0.0016,-0.0021,-0.002,-0.0024,-0.0022,-0.0023,-0.0022,-0.0015,-0.0022,-0.0001,-0.0022,0.0006,-0.0024,0.0007,-0.0025,0.0021,-0.0027,0.0036,-0.0026,0.0028,-0.002,-0.0017,-0.0018,-0.0031,-0.002,-0.0021,-0.0022,-0.0011,-0.0023,-0.0006,-0.002,-0.0009,-0.0017,-0.0006,-0.0015,-0.0008,-0.0011,-0.0006,-0.0006,-0.0004,0.0005,-0.0033,0.0002,-0.0024,0.0012,-0.0058,0.0018,-0.0054,0.0018,-0.004,0.0017,-0.0025,0.0018,-0.0025,0.0026,-0.0042]};
+const WP_PLATE_DEFS = {
+  'r-wetnight': { name: 'Islak gece', desc: 'Gerçek görüntü: yağmurdan ıslanmış kavşak, araba yolda bekliyor', src: 'wetnight', dur: 11.9, fps: 24,
+    cam: { fov: 40, h: 0.72, pitch: 1.2, roll: 0, x: 0 }, car: { x: -0.45, z: -12, yaw: 0.36 }, mode: 'static', speed: 0,
+    reflect: 0.3, shadow: 1.0, envI: 1.25, key: ['#cfe8ff', 0.25, [0.4, 6, -14]], lights: true, grain: 0.06, loopFade: 0.8 },
+  'r-sunset': { name: 'Gün batımı otobanı', desc: 'Gerçek görüntü: araba önünde, gün batımına sürüyor', src: 'sunset', dur: 10, fps: 30,
+    cam: { fov: 64, h: 1.28, pitch: 19.5, roll: 0, x: 0 }, car: { x: 0.15, z: -9.5, yaw: Math.PI }, mode: 'chase', speed: 25,
+    shake: WP_SHAKE.sunset, reflect: 0, shadow: 0.9, envI: 0.72, key: ['#ffb27a', 1.3, [0, 3, -40]], lights: false, grain: 0.035, loopFade: 0.8 },
+  'r-tunnel': { name: 'Gerçek tünel', desc: 'Gerçek görüntü: tünelde, ışıklar üstünden akıyor', src: 'tunnel', dur: 10.5, fps: 30,
+    cam: { fov: 56, h: 0.62, pitch: 4.5, roll: 0, x: 0 }, car: { x: 0.0, z: -10, yaw: Math.PI }, mode: 'chase', speed: 22, shake: WP_SHAKE.tunnel,
+    reflect: 0, shadow: 1.0, envI: 1.35, key: ['#ffb45e', 0.6, [0, 6, -4]], lights: true, grain: 0.05, loopFade: 0.6 },
+};
+function wpPlateURL(src) { return (window.GARAJ_PLATES && window.GARAJ_PLATES[src]) || `plates/${src}.mp4`; }
+function wpSeek(v, t) {
+  return new Promise(res => {
+    let done = false; const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', on); res(); };
+    const on = () => { if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(() => fin()); setTimeout(fin, 160); } else fin(); };
+    v.addEventListener('seeked', on); v.currentTime = Math.max(0, Math.min(t, (v.duration || 999) - 0.04)); setTimeout(fin, 1500);
+  });
+}
+function wpPlateEnv(S, force) {
+  const v = S.video; if (!v || v.readyState < 2) return;
+  const now = performance.now(); if (!force && now - (S.envAt || 0) < 500) return; S.envAt = now;
+  const c = S.envCanvas || (S.envCanvas = Object.assign(document.createElement('canvas'), { width: 256, height: 128 }));
+  const x = c.getContext('2d');
+  // the video wraps the car: front view around the horizon, its mirror behind, sky above, road below
+  x.drawImage(v, 0, 0, 128, 128); x.save(); x.scale(-1, 1); x.drawImage(v, -256, 0, 128, 128); x.restore();
+  const t = S.envTex || (S.envTex = new THREE.CanvasTexture(c)); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  const pm = S.pm || (S.pm = new THREE.PMREMGenerator(renderer));
+  const rt = pm.fromEquirectangular(t);
+  const old = S.envRT; S.envRT = rt; S.env = rt.texture; scene.environment = rt.texture; old?.dispose();
+}
+for (const [id, P] of Object.entries(WP_PLATE_DEFS)) {
+  WP_SCENES[id] = {
+    name: P.name, desc: P.desc, dur: P.dur, speed: P.speed, plate: P,
+    build(S) {
+      const G = new THREE.Group();
+      const v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.src = wpPlateURL(P.src);
+      v.play().catch(() => { });
+      S.video = v;
+      const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+      S.tex = tex;
+      const cover = { value: new THREE.Vector4(1, 1, 0, 0) }; S.cover = cover;
+      const bgMat = new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
+      bgMat.onBeforeCompile = sh => {
+        sh.uniforms.uCover = cover;
+        sh.vertexShader = 'uniform vec4 uCover;\n' + sh.vertexShader
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\n  vMapUv = uv * uCover.xy + uCover.zw;')
+          .replace('#include <project_vertex>', 'vec4 mvPosition = vec4(position, 1.0);\n  gl_Position = vec4(position.xy, 1.0, 1.0);');
+      };
+      const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat); bg.frustumCulled = false; bg.renderOrder = -1000; bg.userData.noCS = true;
+      G.add(bg); S.bg = bg;
+      if (P.reflect) {
+        const refl = new Reflector(new THREE.PlaneGeometry(14, 14), {
+          textureWidth: 512, textureHeight: 1024, clipBias: 0.003,
+          shader: {
+            name: 'WetRoad',
+            uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uCar: { value: new THREE.Vector2(P.car.x, P.car.z) }, uK: { value: P.reflect } },
+            vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW; void main(){ vUv = textureMatrix * vec4(position, 1.0); vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uCar; uniform float uK; varying vec4 vUv; varying vec3 vW;' +
+              'void main(){ vec2 uv = vUv.xy / vUv.w; vec4 r = vec4(0.0); float wsum = 0.0;' +
+              ' for (int i = -4; i <= 4; i++) { float w = 1.0 - abs(float(i)) / 5.0; r += texture2D(tDiffuse, uv + vec2(0.0, float(i) * 0.006)) * w; wsum += w; } r /= wsum;' +
+              ' float d = length((vW.xz - uCar) * vec2(1.0, 0.75)); float a = r.a * uK * (1.0 - smoothstep(1.2, 4.2, d));' +
+              ' gl_FragColor = vec4(r.rgb, a); }',
+          },
+        });
+        refl.material.transparent = true; refl.material.depthWrite = false;
+        refl.rotation.x = -Math.PI / 2; refl.position.set(P.car.x, 0.002, P.car.z); refl.userData.noCS = true; refl.renderOrder = 1;
+        const orig = refl.onBeforeRender;
+        refl.onBeforeRender = function (r, sc, cam) {
+          const was = [bg.visible, CS.group.visible]; const ca = r.getClearAlpha(), cc = r.getClearColor(new THREE.Color());
+          bg.visible = false; CS.group.visible = false; r.setClearColor(0x000000, 0);
+          orig.call(this, r, sc, cam);
+          bg.visible = was[0]; CS.group.visible = was[1]; r.setClearColor(cc, ca);
+        };
+        G.add(refl); S.refl = refl;
+      }
+      S.keyL = new THREE.DirectionalLight(P.key[0], P.key[1]); S.keyL.position.set(...P.key[2]); S.keyL.target.position.set(P.car.x, 0, P.car.z); G.add(S.keyL, S.keyL.target);
+      S.env = null; S.fog = null; S.exposure = 1; S.envI = P.envI;
+      v.addEventListener('loadeddata', () => wpPlateEnv(S, true), { once: true });
+      return G;
+    },
+    update(S, t) {
+      wpPlateEnv(S);
+    },
+  };
+}
+
+const WP_ORDER = ['r-wetnight', 'r-sunset', 'r-tunnel', 'highway', 'tunnel', 'neon', 'sunset', 'drift', 'showroom'];
 
 // ---------- enter / leave / tick
 function wpEnter(id) {
@@ -2951,13 +3047,14 @@ function wpEnter(id) {
   wp.keep.csAlpha = CS.mat.alphaMap;
   CS.mat.alphaMap = wpEnter.fade || (wpEnter.fade = wpCanvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 10, 64, 64, 62); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }));
   CS.mat.alphaMap.colorSpace = THREE.NoColorSpace; CS.mat.needsUpdate = true; CS.dirty = true;
-  scene.environment = SC.env; scene.environmentIntensity = 1; scene.fog = SC.fog;
+  scene.environment = SC.env || wp.keep.env; scene.environmentIntensity = SC.envI || 1; scene.fog = SC.fog;
+  if (def.plate) { CS.strength = def.plate.shadow; hemi.intensity = 0.05; }
   renderer.toneMappingExposure = (SC.exposure || 1) * cfg.exposure;
   camera.far = 1200; camera.near = 0.05;
-  hemi.intensity = 0.08; key.intensity = id === 'sunset' ? 0.4 : id === 'drift' ? 0.9 : 0.15; rim.intensity = 0;
+  hemi.intensity = 0.08; key.intensity = def.plate ? 0 : id === 'sunset' ? 0.4 : id === 'drift' ? 0.9 : 0.15; rim.intensity = 0;
   controls.enabled = false; controls.autoRotate = false;
   wpWheelsOn(car, true);
-  S.lights = true;
+  S.lights = def.plate ? !!def.plate.lights : true;
   document.documentElement.classList.add('wp-on');
   document.body.classList.remove('panel-open');
   if (MODE === 'app') wpBar(); wpClockDom(); wake(3);
@@ -2966,7 +3063,11 @@ function wpLeave(quiet) {
   if (!wp.on) return;
   scene.remove(wp.G);
   wp.G.traverse(o => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); }); });
-  wp.S.env?.dispose?.();
+  if (wp.S.video) { wp.S.video.pause(); wp.S.video.removeAttribute('src'); wp.S.video.load(); }
+  wp.S.tex?.dispose(); wp.S.envRT?.dispose(); wp.S.pm?.dispose(); wp.S.envTex?.dispose();
+  if (!wp.S.envRT) wp.S.env?.dispose?.();
+  if (combine) combine.uniforms.uGrain.value = 0;
+  CS.strength = (ENVS[cfg.env] || ENVS.studio).shadow;
   const k = wp.keep;
   scene.environment = k.env; scene.environmentIntensity = k.envI; scene.fog = k.fog; renderer.toneMappingExposure = k.exp;
   hemi.intensity = k.hemi; key.intensity = k.key; rim.intensity = k.rim;
@@ -2983,8 +3084,27 @@ function wpLeave(quiet) {
   if (!quiet) { tab = 'wall'; renderPanel(); }
 }
 // apply the scene at time t (seconds, wraps); aspect: of the target image
+function wpApplyPlate(S, def, t, aspect) {
+  const P = def.plate, v = S.video;
+  const va = v && v.videoWidth ? v.videoWidth / v.videoHeight : 720 / 1560;
+  let fov = P.cam.fov;
+  if (aspect > va) { const k = va / aspect; S.cover.value.set(1, k, 0, (1 - k) / 2); fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(P.cam.fov) / 2) * k)); }
+  else { const k = aspect / va; S.cover.value.set(k, 1, (1 - k) / 2, 0); }
+  const sh = P.shake ? wpShakeAt(P, t) : [0, 0];
+  camera.position.set(P.cam.x, P.cam.h, 0);
+  camera.rotation.set(THREE.MathUtils.degToRad(P.cam.pitch) + sh[1], sh[0], THREE.MathUtils.degToRad(P.cam.roll), 'YXZ');
+  camera.fov = fov; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  car.root.position.set(P.car.x, 0, P.car.z); car.root.rotation.y = P.car.yaw;
+  for (const w of wpPrepWheels(car)) w.pivot.rotation.x = P.speed * t / w.r;
+  if (P.speed && car.body) car.body.position.y = 0.003 * Math.sin(t * 41) + 0.002 * Math.sin(t * 27.1);
+  def.update(S, t);
+  renderer.toneMappingExposure = cfg.exposure;
+  if (combine) { combine.uniforms.uGrain.value = P.grain || 0; combine.uniforms.uT.value = (t * 97.13) % 13; }
+}
+function wpShakeAt(P, t) { const a = P.shake, i = Math.floor(t * P.fps) % (a.length / 2); return [a[i * 2] || 0, a[i * 2 + 1] || 0]; }
 function wpApply(t, aspect) {
   const S = wp.S, def = WP_SCENES[wp.id];
+  if (def.plate) return wpApplyPlate(S, def, t, aspect);
   t = wpRepeat(t, def.dur);
   const dist = def.speed * t;
   def.update(S, t, dist);
@@ -3016,7 +3136,7 @@ function wpApply(t, aspect) {
   renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure * (1 + c.flash * 2.6);
   S.lights = true;
 }
-function wpTick(step) { wp.t += step; wpApply(wp.t, camera.aspect); }
+function wpTick(step) { wp.t += step; const v = wp.S?.video; wpApply(v ? v.currentTime : wp.t, camera.aspect); }
 
 // ---------- UI: panel tab, floating bar, clock preview
 function renderWallTab() {
@@ -3082,7 +3202,7 @@ async function wpRecord(onProg) {
   const def = WP_SCENES[wp.id];
   const sw = Math.min(screen.width, screen.height) || 400, shh = Math.max(screen.width, screen.height) || 860;
   const W = 720, H = Math.round(W * shh / sw / 2) * 2;
-  const fps = window.__wpFps || 30, sub = window.__wpSub || 3, N = Math.round(def.dur * fps);
+  const fps = def.plate ? (def.plate.fps || 30) : (window.__wpFps || 30), sub = window.__wpSub || 3, N = Math.round(def.dur * fps);
   const cfgE = await wpEncoderConfig(W, H);
   if (!cfgE) throw new Error('Bu cihaz video kodlamayı desteklemiyor');
   const { Muxer, ArrayBufferTarget } = await import(window.GARAJ_MUXER_URL || 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs');
@@ -3098,6 +3218,38 @@ async function wpRecord(onProg) {
   camera.aspect = W / H;
   const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ax = acc.getContext('2d');
   wp.rec = true;
+  if (def.plate) {
+    const P = def.plate, v = wp.S.video, F = P.fps || 30, L = def.dur - (P.loopFade || 0), NF = Math.round(L * F), X = P.loopFade || 0;
+    v.pause();
+    const renderAt = async tt => { await wpSeek(v, tt); wp.S.tex.needsUpdate = true; wpApply(tt, W / H); updateVisuals(0.0001, false); renderFrame(); };
+    try {
+      const cfgP = { ...cfgE, framerate: F }; enc.close();
+      const enc2 = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { encErr = e; } });
+      enc2.configure(cfgP);
+      for (let f = 0; f < NF; f++) {
+        const t = f / F;
+        if (f % 8 === 0) wpPlateEnv(wp.S, true);
+        if (t < X) {
+          // loop point: blend only the two video frames, then draw the car once on top (no double car)
+          const S2 = wp.S, carVis = car.root.visible;
+          car.root.visible = false; CS.group.visible = false; if (S2.refl) S2.refl.visible = false;
+          await renderAt(t + L); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0);
+          await renderAt(t); ax.globalAlpha = t / X; ax.drawImage(cvEl, 0, 0); ax.globalAlpha = 1;
+          car.root.visible = carVis; CS.group.visible = true; if (S2.refl) S2.refl.visible = true;
+          S2.bg.visible = false; const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.setClearColor(0x000000, 0);
+          wpApply(t, W / H); updateVisuals(0.0001, false); renderFrame(); ax.drawImage(cvEl, 0, 0);
+          S2.bg.visible = true; renderer.setClearColor(cc, ca);
+        }
+        else { await renderAt(t); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0); }
+        const vf = new VideoFrame(acc, { timestamp: Math.round(f * 1e6 / F), duration: Math.round(1e6 / F) });
+        enc2.encode(vf, { keyFrame: f % F === 0 }); vf.close();
+        if (encErr) throw encErr;
+        if (f % 2 === 0) { onProg?.(f / NF); await new Promise(r => setTimeout(r, 0)); }
+      }
+      await enc2.flush(); enc2.close(); muxer.finalize();
+      return new Uint8Array(muxer.target.buffer);
+    } finally { wp.rec = false; v.play().catch(() => { }); renderer.setPixelRatio(keepDpr); resize(); }
+  }
   try {
     for (let f = 0; f < N; f++) {
       for (let s = 0; s < sub; s++) {
@@ -3190,7 +3342,7 @@ if (MODE === 'float') setupFloat();
 await loadCar();
 if (MODE !== 'app') document.body.classList.remove('panel-open');
 requestAnimationFrame(frame);
-window.garaj = { wp, wpRecord, widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
+window.garaj = { wp, wpRecord, WP_SCENES, widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
 }
 
 </script>

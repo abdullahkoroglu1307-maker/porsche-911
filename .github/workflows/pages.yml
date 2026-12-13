@@ -23,6 +23,7 @@ jobs:
           mkdir -p _site/models
           cp -r pwa/. _site/
           cp -r app/src/main/assets/www/lib _site/lib
+          cp -r app/src/main/assets/www/plates _site/plates
           for m in $(cat pwa/models.txt); do cp "app/src/main/assets/www/models/$m.glb" _site/models/; done
           rm -f _site/models.txt
       - uses: actions/upload-pages-artifact@v3
