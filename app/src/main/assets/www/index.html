@@ -3125,9 +3125,16 @@ async function wpMake() {
       set('Hazır. Duvar kâğıdı olarak seç', 100);
       window.AndroidBridge.setWallpaper();
     } else {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
-      a.download = `Garaj911-${wp.id}.mp4`; document.body.appendChild(a); a.click(); a.remove();
-      set('Video indirildi (MP4, kusursuz döngü)', 100);
+      const name = `Garaj911-${wp.id}.mp4`, blob = new Blob([bytes], { type: 'video/mp4' });
+      const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+      if (dl) {
+        try { await dl.save({ filename: name, data: blob }); set('Video kaydedildi (MP4, kusursuz döngü)', 100); }
+        catch (er) { set(er?.code === 'declined' ? 'Kaydetme iptal edildi' : 'Video burada kaydedilemedi', 0); }
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        set('Video indirildi (MP4, kusursuz döngü)', 100);
+      }
     }
     window.__wpLastBytes = bytes.length;
   } catch (e) {
