@@ -1885,7 +1885,7 @@ function resize() {
     if (off.length() < need) camera.position.copy(controls.target).add(off.setLength(need));
     controls.maxDistance = Math.max(15, need * 1.4);
   }
-  composer?.setSize(w, h); wake(1);
+  composer?.setPixelRatio(renderer.getPixelRatio()); composer?.setSize(w, h); wake(1);
   if (maskRT) { const pr = renderer.getPixelRatio() * 0.5; maskRT.setSize(Math.round(w * pr), Math.round(h * pr)); bloomComposer.setPixelRatio(1); bloomComposer.setSize(Math.round(w * pr), Math.round(h * pr)); }
   smoke.mat.uniforms.uScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
 }
@@ -3625,8 +3625,9 @@ function wpEnter(id) {
   const SC = { id };
   const def = WP_SCENES[id];
   wp.keep = { env: scene.environment, envI: scene.environmentIntensity, fog: scene.fog, exp: renderer.toneMappingExposure, cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, hemi: hemi.intensity, key: key.intensity, rim: rim.intensity, carRot: car.root.rotation.y, auto: controls.autoRotate, sLights: S.lights, dpr: renderer.getPixelRatio() };
-  // live preview at full screen sharpness on high quality
-  if (cfg.quality === 'high' || cfg.quality === 'auto') { renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY.phone ? 2.6 : 2)); resize(); }
+  // preview sharp enough for a phone screen (was rendered at half size and stretched = pixelated); buffers follow via resize()
+  if (renderer.getPixelRatio() < Math.min(devicePixelRatio, 2)) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize(); }
+
   wp.G = def.build(SC); wp.S = SC; wp.id = id; wp.t = 0; wp.on = true;
   scene.add(wp.G);
   backdrop.visible = false; floor.visible = false; CS.group.visible = true;
@@ -3853,9 +3854,9 @@ async function wpRecord(onProg) {
   const cvEl = renderer.domElement;
   const keepDpr = renderer.getPixelRatio();
   // render 1.5x larger and scale down: clean anti-aliased edges, no stair-steps or shimmering pixels
-  const SS = window.__wpSS || 1.5, RW = Math.round(W * SS / 2) * 2, RH = Math.round(H * SS / 2) * 2;
+  const SS = window.__wpSS || 1, RW = Math.round(W * SS / 2) * 2, RH = Math.round(H * SS / 2) * 2;
   renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
-  composer?.setSize(RW, RH); if (maskRT) { maskRT.setSize(RW / 2, RH / 2); bloomComposer.setSize(RW / 2, RH / 2); }
+  composer?.setPixelRatio(1); composer?.setSize(RW, RH); if (maskRT) { maskRT.setSize(RW / 2, RH / 2); bloomComposer.setSize(RW / 2, RH / 2); }
   camera.aspect = W / H;
   const acc = document.createElement('canvas'); acc.width = VW; acc.height = H; const ax = acc.getContext('2d');
   ax.imageSmoothingEnabled = true; ax.imageSmoothingQuality = 'high';
@@ -3908,8 +3909,9 @@ async function wpRecord(onProg) {
       const vf = new VideoFrame(acc, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(vf, { keyFrame: f % fps === 0 }); vf.close();
       if (encErr) throw encErr;
-      if (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 0));
-      if (f % 3 === 0) { onProg?.(f / N); await new Promise(r => setTimeout(r, 0)); }
+      // give the phone a breather every frame: steady instead of flat-out (no overheating)
+      if (enc.encodeQueueSize > 4) await enc.flush();
+      onProg?.(f / N); await new Promise(r => setTimeout(r, 12));
     }
     await enc.flush(); enc.close();
     muxer.finalize();
