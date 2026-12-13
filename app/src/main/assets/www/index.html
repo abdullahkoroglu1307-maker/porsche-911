@@ -161,6 +161,23 @@ html[data-mode=float] #boot h2{font-size:24px}
 
 /* live wallpaper preview */
 html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
+#phGal{position:fixed;inset:0;z-index:60;background:#07080a;display:flex;flex-direction:column;color:#eee}
+#phGal header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+#phGal header b{display:block;font-size:17px}#phGal header span{font-size:12.5px;opacity:.6}
+#phGal header button,#phView .phBar button[data-w=x]{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center}
+#phGal .phBody{flex:1;overflow-y:auto;padding:6px 12px calc(env(safe-area-inset-bottom) + 20px)}
+#phGal h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin:18px 4px 8px}
+#phGal .phRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+@media (orientation:landscape){#phGal .phRow{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+#phGal .ph{padding:0;border:0;border-radius:10px;overflow:hidden;background:#15171b;aspect-ratio:9/19.5}
+@media (orientation:landscape){#phGal .ph{aspect-ratio:16/9}}
+#phGal .ph img{width:100%;height:100%;object-fit:cover;display:block}#phGal .ph img:not([src]){visibility:hidden}
+#phView{position:fixed;inset:0;z-index:70;background:#000;display:grid;place-items:center}
+#phView img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#phView img:not([src]){visibility:hidden}
+#phView .phWait{position:relative;color:#ddd;font-size:14px;opacity:.85}
+#phView .phBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:7px;border-radius:18px;background:rgba(12,13,16,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
+#phView .phBar button:not([data-w=x]){height:40px;padding:0 13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:600 13.5px Roboto,system-ui,sans-serif}
+#phView .phBar button.go{background:#d5001c;border-color:#d5001c}
 #wpBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;display:flex;align-items:center;gap:6px;padding:7px;border-radius:20px;background:rgba(12,13,16,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
 #wpBar>div{display:flex;flex-direction:column;min-width:0;padding:0 4px;text-align:center}
 #wpBar>div b{font:600 13px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28vw}
@@ -2025,7 +2042,7 @@ function frame(now) {
   if (!running) return;
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now; S.t += dt;
-  if (!car || wp.rec) return;
+  if (!car || wp.rec || wp.still) return;
   const ar = controls.autoRotate; if (ar && !autoRotateAwake()) controls.autoRotate = false;
   const moved = !view.inside && !wp.on && controls.update();
   controls.autoRotate = ar;
@@ -3221,8 +3238,10 @@ function stAnchors() {
 }
 // a shot point: [x,y,z] in 911 space, or { a: 'anchor', o: [dx,dy,dz] } metres from a real part of this car
 function stQ(v) {
-  if (Array.isArray(v)) return stP(v);
-  const A = stAnchors().A, base = (A[v.a] || A.car).clone().add(new THREE.Vector3(...(v.o || [0, 0, 0])));
+  // wp.mirror: the same shot from the other side of the car (photo variations)
+  if (Array.isArray(v)) return stP(wp.mirror ? [-v[0], v[1], v[2]] : v);
+  const nm = wp.mirror ? v.a.replace(/[RL]$/, c => (c === 'R' ? 'L' : 'R')) : v.a, o = v.o || [0, 0, 0];
+  const A = stAnchors().A, base = (A[nm] || A.car).clone().add(new THREE.Vector3(wp.mirror ? -o[0] : o[0], o[1], o[2]));
   return car.root.localToWorld(base);
 }
 function stContact(G) { // soft dark contact shadow so the tyres sit on the floor
@@ -3565,12 +3584,16 @@ function wpApplyShots(S, def, t, aspect) {
   if (S.cam?.brake) {
     const wc = S.wc, R = S.R, f = 30, hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(f) / 2) * aspect), vf = THREE.MathUtils.degToRad(f) / 2;
     const dist = R * 1.08 / Math.tan(Math.min(hf, vf)) * (1.02 - 0.04 * t / def.dur);
-    camera.fov = f; camera.position.copy(wc).add(new THREE.Vector3(S.side * dist, 0, 0)); camera.lookAt(wc);
+    camera.fov = f; camera.position.copy(wc).add(new THREE.Vector3(S.side * dist, 0, 0)); camera.lookAt(wc); wp.look = wc.clone();
   } else {
     let i = 0, t0 = 0; while (i < def.shots.length - 1 && t >= t0 + def.shots[i].d) { t0 += def.shots[i].d; i++; }
     const sh = def.shots[i], u = Math.min(1, (t - t0) / sh.d);
     if (sh.car && S.drive) S.drive(sh.car, u);
-    const p = stQ(sh.p[0]).lerp(stQ(sh.p[1]), u), l = stQ(sh.l[0]).lerp(stQ(sh.l[1]), u);
+    let p = stQ(sh.p[0]).lerp(stQ(sh.p[1]), u); const l = stQ(sh.l[0]).lerp(stQ(sh.l[1]), u);
+    if (wp.phVar) { // photo variations: walk around the subject and change height
+      const d = p.clone().sub(l); d.applyAxisAngle(new THREE.Vector3(0, 1, 0), wp.phVar.yaw); d.y += d.length() * wp.phVar.dy;
+      p = l.clone().add(d); p.y = Math.max(p.y, 0.12);
+    }
     if (sh.grp && S.grp) for (const [k, g] of Object.entries(S.grp)) g.visible = k === sh.grp;
     if (sh.up) camera.up.set(...sh.up);
     let fov = sh.fov, pos = p;
@@ -3583,11 +3606,12 @@ function wpApplyShots(S, def, t, aspect) {
       pos = l.clone().add(dir.setLength(d)); pos.y = Math.max(p.y, 0.12);
       fov = Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfNeed) / aspect)));
     }
-    camera.fov = fov; camera.position.copy(pos); camera.lookAt(l);
+    camera.fov = fov; camera.position.copy(pos); camera.lookAt(l); wp.look = l.clone();
     // dip through black at every cut (and at the loop point)
     const a = Math.min(1, (t - t0) / FADE), b = Math.min(1, (t0 + sh.d - t) / FADE);
     fade = Math.min(a * a * (3 - 2 * a), b * b * (3 - 2 * b));
     if (def.fadeOut && i === def.shots.length - 1) fade *= 0.25 + 0.75 * Math.min(1, (t0 + sh.d - t) / def.fadeOut);
+    if (wp.still) fade = 1;
     if (sh.h !== undefined) { wp.lampH = sh.h; wp.lampT = sh.t; }
   }
   camera.clearViewOffset(); camera.updateProjectionMatrix();
@@ -3602,8 +3626,9 @@ function wpApplyStudio(S, def, t, aspect) {
   let p, l = C.l;
   if (C.orbit) { const a = C.a0 + C.amp * Math.sin(w); p = [Math.sin(a) * C.r, C.h, Math.cos(a) * C.r]; }
   else { const d = C.drift || [0, 0, 0]; p = [C.p[0] + d[0] * Math.sin(w), C.p[1] + d[1] * Math.sin(w * 2), C.p[2] + d[2] * Math.sin(w)]; }
+  if (wp.mirror) { p = [-p[0], p[1], p[2]]; l = [-l[0], l[1], l[2]]; }
   const pos = C.noFit ? new THREE.Vector3(...p) : wpFit(p, l, C.fov, aspect, 2.45);
-  camera.fov = C.fov; camera.position.copy(pos); camera.lookAt(...l);
+  camera.fov = C.fov; camera.position.copy(pos); camera.lookAt(...l); wp.look = new THREE.Vector3(...l);
   { const W = 1000, H = Math.round(W / aspect); if (C.noFit) camera.clearViewOffset(); else camera.setViewOffset(W, H, 0, -H * (aspect < 0.8 ? 0.06 : 0.05), W, H); }
   camera.updateProjectionMatrix();
   renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure;
@@ -3766,10 +3791,142 @@ function wpDepthMask() { // live preview (app + Lively): mask the HTML clock wit
   el.style.maskRepeat = el.style.webkitMaskRepeat = 'no-repeat';
 }
 
+// ---------- photo wallpapers: still images of the user's car, hundreds of ready framings
+// Every photo is drawn many times with a tiny lens and pixel shift and averaged: smooth edges and real
+// depth of field (close-ups get a soft background like a camera lens), no noise.
+const PH_ENVS = ['sh-night', 'sh-mono', 'sh-red', 'sh-concrete', 'sh-glmr', 'sh-autumn', 'st-reveal', 'sh-brake'];
+let PH_LIST = null;
+function phList() {
+  if (PH_LIST) return PH_LIST;
+  const out = [];
+  for (const id of PH_ENVS) {
+    const def = WP_SCENES[id]; if (!def) continue;
+    if (def.shots) {
+      let t0 = 0;
+      const VARS = [{ yaw: 0, dy: 0 }, { yaw: 0.36, dy: 0.14 }, { yaw: -0.32, dy: -0.06 }];
+      def.shots.forEach(sh => { for (const mir of [false, true]) for (const v of VARS) out.push({ id, t: t0 + 0.55 * sh.d, mir, v }); t0 += sh.d; });
+    } else if (id === 'sh-brake') { for (const t of [2.6, 3.4, 4.2, 5.0, 5.8, 6.3]) out.push({ id, t, mir: false }); }
+    else { for (const mir of [false, true]) for (const t of [4.5, 6, 7.5, 9]) out.push({ id, t, mir }); }
+  }
+  out.forEach((x, i) => { x.n = i; });
+  return (PH_LIST = out);
+}
+async function phRender(item, W, H, samples) {
+  if (!wp.on || wp.id !== item.id) { wpEnter(item.id); wp.still = true; await new Promise(r => setTimeout(r, 40)); }
+  wp.mirror = !!item.mir; wp.phVar = item.v || null;
+  if (renderer.getPixelRatio() !== 1 || renderer.domElement.width !== W || renderer.domElement.height !== H) {
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+    composer?.setPixelRatio(1); composer?.setSize(W, H); if (maskRT) { maskRT.setSize(Math.round(W / 2), Math.round(H / 2)); bloomComposer.setSize(Math.round(W / 2), Math.round(H / 2)); }
+  }
+  camera.aspect = W / H;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'); x.imageSmoothingEnabled = true;
+  const right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (let k = 0; k < samples; k++) {
+    wpApply(item.t, W / H); updateVisuals(0.0001, false);
+    if (samples > 1) {
+      const look = wp.look || new THREE.Vector3(0, 0.5, 0), dist = camera.position.distanceTo(look);
+      // lens: wider opening for close-ups (soft background), almost none for wide shots
+      const ap = Math.min(0.03, 0.035 / Math.max(1, dist * 0.45));
+      const a = k * 2.39996, r = ap * Math.sqrt((k + 0.5) / samples);
+      right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+      camera.position.addScaledVector(right, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r);
+      camera.lookAt(look);
+      const jx = ((k * 0.618034) % 1) - 0.5, jy = ((k * 0.754877) % 1) - 0.5;
+      camera.setViewOffset(W, H, jx, jy, W, H); camera.updateProjectionMatrix();
+    }
+    renderFrame();
+    x.globalAlpha = 1 / (k + 1); x.drawImage(renderer.domElement, 0, 0, W, H);
+    if (k % 2 === 1) await new Promise(r => setTimeout(r, 0));
+  }
+  camera.clearViewOffset(); camera.updateProjectionMatrix(); wp.mirror = false; wp.phVar = null;
+  return cv;
+}
+const PH_NAMES = { 'sh-night': 'Sisli stüdyo', 'sh-mono': 'Tek renk stüdyo', 'sh-red': 'Kırmızı oda', 'sh-concrete': 'Beton garaj', 'sh-glmr': 'Kırmızı fon', 'sh-autumn': 'Islak sonbahar', 'st-reveal': 'Karanlıktan', 'sh-brake': 'Kızgın disk' };
+function phSize(big) {
+  const land = innerWidth > innerHeight;
+  if (!big) return land ? [320, 180] : [180, Math.round(180 * Math.max(innerHeight, innerWidth) / Math.min(innerHeight, innerWidth) / 2) * 2];
+  if (land) return [3840, 2160]; // desktop: 4K
+  const sw = Math.min(screen.width, screen.height) || innerWidth, sh = Math.max(screen.width, screen.height) || innerHeight;
+  const w = Math.min(1440, Math.round(sw * (devicePixelRatio || 1) / 2) * 2);
+  return [w, Math.round(w * sh / sw / 2) * 2];
+}
+function phOpen() {
+  if (!car || $('#phGal')) return;
+  const list = phList();
+  wp.still = true; phOpen.keepPR = renderer.getPixelRatio();
+  const g = document.createElement('div'); g.id = 'phGal';
+  const groups = PH_ENVS.filter(id => WP_SCENES[id]).map(id => `<section><h3>${PH_NAMES[id]}</h3><div class="phRow">${list.filter(i => i.id === id).map(i => `<button class="ph" data-ph="${i.n}" aria-label="Fotoğraf ${i.n + 1}"><img alt=""></button>`).join('')}</div></section>`).join('');
+  g.innerHTML = `<header><div><b>Fotoğraf duvar kâğıtları</b><span>${list.length} seçenek · senin araban ve rengin</span></div><button id="phClose" aria-label="Kapat">${icon('close')}</button></header><div class="phBody">${groups}</div>`;
+  document.body.appendChild(g);
+  const q = [], busy = { on: false };
+  const pump = async () => {
+    if (busy.on || !$('#phGal')) return; busy.on = true;
+    while (q.length && $('#phGal') && !phOpen.viewing) {
+      // prefer photos of the scene that is already built (switching scenes is the slow part)
+      let k = q.findIndex(b => list[+b.dataset.ph].id === wp.id); if (k < 0) k = 0;
+      const b = q.splice(k, 1)[0]; if (b.dataset.done) continue;
+      const [w, h] = phSize(false);
+      try { const cv = await phRender(list[+b.dataset.ph], w, h, 3); b.querySelector('img').src = cv.toDataURL('image/jpeg', 0.82); b.dataset.done = 1; } catch (e) { console.error(e); }
+      await new Promise(r => setTimeout(r, 16));
+    }
+    busy.on = false;
+  };
+  phOpen.pump = pump;
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !e.target.dataset.done && !q.includes(e.target)) q.push(e.target); pump(); }, { root: g.querySelector('.phBody'), rootMargin: '300px' });
+  g.querySelectorAll('.ph').forEach(b => io.observe(b));
+  phOpen.io = io;
+  $('#phClose').onclick = phClose;
+  g.addEventListener('click', e => { const b = e.target.closest('.ph'); if (b) phView(list[+b.dataset.ph]); });
+}
+function phClose() {
+  phOpen.io?.disconnect(); $('#phGal')?.remove(); $('#phView')?.remove();
+  wp.still = false; wp.mirror = false;
+  if (wp.on) wpLeave();
+  renderer.setPixelRatio(phOpen.keepPR || QUALITY.dpr); resize();
+}
+async function phView(item) {
+  phOpen.viewing = true;
+  const v = document.createElement('div'); v.id = 'phView';
+  const android = !!window.AndroidBridge?.saveStillChunk, land = innerWidth > innerHeight;
+  v.innerHTML = `<img alt=""><div class="phWait">Fotoğraf hazırlanıyor…</div><div class="phBar">
+    ${android ? `<button data-w="home">Ana ekran</button><button data-w="lock">Kilit ekranı</button><button data-w="both" class="go">İkisi</button><button data-w="save">Galeriye kaydet</button>`
+      : `<button data-w="dl" class="go">${land ? '4K indir' : 'Kaydet'}</button>`}
+    <button data-w="x" aria-label="Kapat">${icon('close')}</button></div>`;
+  document.body.appendChild(v);
+  const [w, h] = phSize(true);
+  let blob = null;
+  try {
+    const cv = await phRender(item, w, h, land ? 24 : 16);
+    blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.95));
+    v.querySelector('img').src = URL.createObjectURL(blob); v.querySelector('.phWait').remove();
+  } catch (e) { console.error(e); v.querySelector('.phWait').textContent = 'Hazırlanamadı: ' + (e.message || e); }
+  v.addEventListener('click', async e => {
+    const b = e.target.closest('[data-w]'); if (!b) return;
+    const wv = b.dataset.w;
+    if (wv === 'x') { v.remove(); phOpen.viewing = false; phOpen.pump?.(); return; }
+    if (!blob) return;
+    if (wv === 'dl') {
+      const name = `Garaj911-${item.id}-${item.n + 1}.jpg`;
+      const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+      if (dl) { try { await dl.save({ filename: name, data: blob }); toast('Fotoğraf kaydedildi'); } catch (er) { } return; }
+      const f = new File([blob], name, { type: 'image/jpeg' });
+      if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (er) { } return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return;
+    }
+    // Android: send the JPEG in pieces, then set it / save it
+    const bytes = new Uint8Array(await blob.arrayBuffer()), CH = 512 * 1024, n = Math.ceil(bytes.length / CH);
+    for (let i = 0; i < n; i++) { const part = bytes.subarray(i * CH, (i + 1) * CH); let bin = ''; for (let k = 0; k < part.length; k += 0x8000) bin += String.fromCharCode.apply(null, part.subarray(k, k + 0x8000)); window.AndroidBridge.saveStillChunk(i, n, btoa(bin)); }
+    window.AndroidBridge.stillDone(wv);
+  });
+}
+
 // ---------- UI: panel tab, floating bar, clock preview
 function renderWallTab() {
   const P = $('#pbody');
   P.innerHTML = `
+    <section><h3>Fotoğraf duvar kâğıtları</h3><p class="hint">Senin araban, gerçek fotoğraf gibi. Yüzlerce hazır kadraj: dokun, büyük halini gör, ana ekrana ya da kilit ekranına koy.</p>
+    <div class="row"><button class="btn go" id="phOpen">Fotoğrafları aç</button></div></section>
     <section><h3>Canlı duvar kâğıtları</h3><p class="hint">Senin araban, seçtiğin renk ve jantlarla gerçek 3D sahnelerde. Birine dokun, canlı önizle. Beğendiğinde “Duvar kâğıdı yap” de: sahne kusursuz dönen bir videoya çevrilir ve kilit ekranında, ana ekranda oynar.</p>
     <div class="cards wpcards">${WP_ORDER.map(id => `<button class="card ${cfg.wpScene === id ? 'on' : ''}" data-wp="${id}"><b>${WP_SCENES[id].name}</b><span>${WP_SCENES[id].desc}</span></button>`).join('')}
     <button class="card" data-wp="turntable"><b>Dönen araba</b><span>Sade stüdyo, araba yavaşça döner. En az pil harcar.</span></button></div></section>
@@ -3974,6 +4131,7 @@ document.addEventListener('click', e => {
     if (id === 'turntable') { try { window.AndroidBridge?.wallMode?.('frames', wpClockJSON()); window.AndroidBridge?.setWallpaper?.(); } catch (er) { } toast('Dönen araba duvar kâğıdı seçildi'); return; }
     cfg.wpScene = id; save(); wpEnter(id); return;
   }
+  if (e.target.closest('#phOpen')) { document.body.classList.remove('panel-open'); phOpen(); return; }
   if (e.target.closest('#clockDate')) { cfg.clockDate = !cfg.clockDate; save(); wpSyncClock(); if (tab === 'wall') renderWallTab(); }
 }, true);
 

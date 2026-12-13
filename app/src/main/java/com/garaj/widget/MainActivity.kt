@@ -4,7 +4,12 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.WallpaperManager
 import android.content.ComponentName
+import android.content.ContentValues
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.os.Build
+import android.provider.MediaStore
+import java.io.File
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
@@ -119,6 +124,46 @@ class MainActivity : Activity() {
             WallStore.setDepth(applicationContext, depth)
             WallStore.setClock(applicationContext, clockJson)
             WallStore.setMode(applicationContext, "video", scene)
+        }
+
+        /** Fotoğraf duvar kâğıdı: JPEG parça parça gelir (köprünün dize sınırı), sonra duvar kâğıdı yapılır ya da galeriye kaydedilir. */
+        @JavascriptInterface
+        fun saveStillChunk(index: Int, total: Int, base64: String) {
+            val part = File(filesDir, "still.part")
+            if (index == 0) part.delete()
+            part.appendBytes(Base64.decode(base64, Base64.DEFAULT))
+            if (index == total - 1) { val f = File(filesDir, "still.jpg"); f.delete(); part.renameTo(f) }
+        }
+
+        @JavascriptInterface
+        fun stillDone(where: String): Boolean {
+            val f = File(filesDir, "still.jpg")
+            return try {
+                if (where == "save") {
+                    val cv = ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, "Garaj911-${System.currentTimeMillis()}.jpg")
+                        put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Garaj911")
+                    }
+                    val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
+                    contentResolver.openOutputStream(uri)?.use { out -> f.inputStream().use { it.copyTo(out) } }
+                    runOnUiThread { Toast.makeText(this@MainActivity, "Galeriye kaydedildi", Toast.LENGTH_SHORT).show() }
+                } else {
+                    val bmp = BitmapFactory.decodeFile(f.absolutePath) ?: return false
+                    val flags = when (where) {
+                        "home" -> WallpaperManager.FLAG_SYSTEM
+                        "lock" -> WallpaperManager.FLAG_LOCK
+                        else -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                    }
+                    WallpaperManager.getInstance(this@MainActivity).setBitmap(bmp, null, true, flags)
+                    bmp.recycle()
+                    runOnUiThread { Toast.makeText(this@MainActivity, "Duvar kâğıdı ayarlandı", Toast.LENGTH_SHORT).show() }
+                }
+                true
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "Ayarlanamadı: ${e.message}", Toast.LENGTH_LONG).show() }
+                false
+            }
         }
 
         @JavascriptInterface
