@@ -1997,7 +1997,7 @@ function autoRotateAwake() { return MODE !== 'app' || !QUALITY.phone || performa
 function setupFloat() {
   backdrop.visible = false; floor.visible = false; scene.fog = null; scene.background = null;
   renderer.setClearColor(0x000000, 0);
-  controls.autoRotate = true; controls.autoRotateSpeed = 2.2; controls.enablePan = false;
+  controls.autoRotate = true; controls.autoRotateSpeed = 0.7; controls.enablePan = false;
   // soft shadow only right under the car (the plane edge must not show over the home screen)
   CS.mat.alphaMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 10, 64, 64, 62); g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   CS.mat.needsUpdate = true;
@@ -2476,7 +2476,7 @@ const LIVELY_ENVS = Object.keys(ENVS);
 const LIVELY_WHEELS = Object.keys(WHEEL_COLORS);
 // Lively (Windows): every setting from the Customise panel. The wallpaper ignores the mouse unless "interact" is on,
 // so clicking the desktop never presses a button or drags the car.
-const LIVELY_SCENES = ['studio', 'highway', 'tunnel', 'neon', 'sunset', 'drift', 'showroom'];
+const LIVELY_SCENES = ['studio', 'r-wetnight', 'r-tunnel', 'highway', 'tunnel', 'neon', 'sunset', 'showroom'];
 const LIVELY_CLOCK_COLORS = ['#ffffff', '#d5001c', '#f2b632', '#ff6a13', '#7fd6ff', 'paint'];
 function livelyScene() {
   if (MODE !== 'wallpaper' || !car) return;
@@ -2655,18 +2655,10 @@ function wpWheelsOn(c, on) {
 }
 
 // ---------- camera shots with flash cuts
+// A wallpaper is looked at all day: the camera holds still. One fixed framing per scene, no cuts, flashes or whip pans.
 function wpShotCam(S, t, dur) {
-  const shots = S.shots;
-  let i = shots.findIndex(s => t >= s.t0 && t < s.t1); if (i < 0) i = 0;
-  const s = shots[i], k = (t - s.t0) / (s.t1 - s.t0);
-  const e = s.ease === false ? k : wpEase(k) * 0.35 + k * 0.65;
-  const p = wpLerp(s.from, s.to, e), l = wpLerp(s.look || [0, 0.55, 0], s.look2 || s.look || [0, 0.55, 0], e);
-  // flash at every cut (including the loop point)
-  let flash = 0;
-  for (const c of shots.map(x => x.t0).concat([dur])) { const d = (t - c); flash = Math.max(flash, Math.exp(-(d * d) / 0.0045)); }
-  // a short whip in the last 0.18 s of a shot
-  const tail = Math.max(0, (t - (s.t1 - 0.18)) / 0.18);
-  return { p, l, fov: s.fov || 40, flash, whip: tail * tail, roll: s.roll || 0 };
+  const s = S.shots[0];
+  return { p: wpLerp(s.from, s.to, 0.5), l: s.look || [0, 0.55, 0], fov: s.fov || 40, flash: 0, whip: 0, roll: 0 };
 }
 // keep the car framed on tall phone screens: step back until the car fits the width
 function wpFit(p, l, fov, aspect, spanM) {
@@ -2682,7 +2674,7 @@ function wpFit(p, l, fov, aspect, spanM) {
 // ---------- scenes
 const WP_SCENES = {
   highway: {
-    name: 'Gece otobanı', desc: 'Sokak lambalarının ışığı boyanın üstünden akar', dur: 8, speed: 30,
+    name: 'Gece otobanı', desc: 'Sokak lambalarının ışığı boyanın üstünden akar', dur: 8, speed: 22.5,
     build(S) {
       const G = new THREE.Group();
       G.add(wpSky(['#05070d', '#1b2233', '#07080b']));
@@ -2732,7 +2724,7 @@ const WP_SCENES = {
   },
 
   tunnel: {
-    name: 'Tünel', desc: 'Turuncu tünel ışıkları gövdede kayar', dur: 8, speed: 32,
+    name: 'Tünel', desc: 'Turuncu tünel ışıkları gövdede kayar', dur: 8, speed: 20,
     build(S) {
       const G = new THREE.Group();
       G.add(wpSky(['#020203', '#050506', '#020203']));
@@ -2765,7 +2757,7 @@ const WP_SCENES = {
   },
 
   neon: {
-    name: 'Neon yağmur', desc: 'Islak sokak, neon tabelalar, yağmur', dur: 8, speed: 14,
+    name: 'Neon yağmur', desc: 'Islak sokak, neon tabelalar, yağmur', dur: 8, speed: 9,
     build(S) {
       const G = new THREE.Group();
       G.add(wpSky(['#07030f', '#1a0d2b', '#05030a']));
@@ -2826,7 +2818,7 @@ const WP_SCENES = {
   },
 
   sunset: {
-    name: 'Gün batımı', desc: 'Retro günbatımı, ızgara yol, palmiyeler', dur: 8, speed: 26,
+    name: 'Gün batımı', desc: 'Retro günbatımı, ızgara yol, palmiyeler', dur: 8, speed: 19.5,
     build(S) {
       const G = new THREE.Group();
       G.add(wpSky(['#2a0b4a', '#ff7a3d', '#120318']));
@@ -2930,7 +2922,7 @@ const WP_SCENES = {
       S.top = new THREE.SpotLight('#ffffff', 0, 14, 0.7, 0.6, 1.2); S.top.position.set(0, 6, 0); S.top.target.position.set(0, 0, 0); G.add(S.top, S.top.target);
       S.env = wpEnv(es => { wpEnvRoom(es, '#040405'); for (let i = 0; i < 9; i++) wpEnvPanel(es, '#ffffff', 3.2, 0.5, 9, [(i - 4) * 1.6, 7, 0], [(i - 4) * 1.6, 0, 0]); wpEnvPanel(es, '#d5001c', 1, 30, 0.4, [0, 0.4, -14]); });
       S.fog = new THREE.FogExp2('#050506', 0.035); S.exposure = 1.0;
-      S.shots = [{ t0: 0, t1: 12, from: [0, 1.25, 7.2], to: [0, 1.25, 7.2], look: [0, 0.55, 0], fov: 36, ease: false, orbit: true }];
+      S.shots = [{ t0: 0, t1: 12, from: [4.4, 1.25, 5.8], to: [4.4, 1.25, 5.8], look: [0, 0.55, 0], fov: 36 }];
       return G;
     },
     update(S, t) {
@@ -2952,12 +2944,25 @@ const WP_PLATE_DEFS = {
     reflect: 0.3, shadow: 1.0, envI: 1.25, key: ['#cfe8ff', 0.25, [0.4, 6, -14]], lights: true, grain: 0.06, loopFade: 0.8 },
   'r-sunset': { name: 'Gün batımı otobanı', desc: 'Gerçek görüntü: araba önünde, gün batımına sürüyor', src: 'sunset', dur: 10, fps: 30,
     cam: { fov: 64, h: 1.28, pitch: 19.5, roll: 0, x: 0 }, car: { x: 0.15, z: -9.5, yaw: Math.PI }, mode: 'chase', speed: 25,
-    shake: WP_SHAKE.sunset, reflect: 0, shadow: 0.9, envI: 0.72, key: ['#ffb27a', 1.3, [0, 3, -40]], lights: false, grain: 0.035, loopFade: 0.8 },
-  'r-tunnel': { name: 'Gerçek tünel', desc: 'Gerçek görüntü: tünelde, ışıklar üstünden akıyor', src: 'tunnel', dur: 10.5, fps: 30,
-    cam: { fov: 56, h: 0.62, pitch: 4.5, roll: 0, x: 0 }, car: { x: 0.0, z: -10, yaw: Math.PI }, mode: 'chase', speed: 22, shake: WP_SHAKE.tunnel,
+    reflect: 0, shadow: 0.9, envI: 0.72, key: ['#ffb27a', 1.3, [0, 3, -40]], lights: false, grain: 0.035, loopFade: 0.8 },
+  'r-tunnel': { name: 'Gerçek tünel', desc: 'Gerçek görüntü: tünelde, ışıklar üstünden akıyor', src: 'tunnel', dur: 14.9, fps: 30,
+    cam: { fov: 56, h: 0.62, pitch: 4.5, roll: 0, x: 0 }, car: { x: 0.0, z: -10, yaw: Math.PI }, mode: 'chase', speed: 15,
     reflect: 0, shadow: 1.0, envI: 1.35, key: ['#ffb45e', 0.6, [0, 6, -4]], lights: true, grain: 0.05, loopFade: 0.6 },
 };
 function wpPlateURL(src) { return (window.GARAJ_PLATES && window.GARAJ_PLATES[src]) || `plates/${src}.mp4`; }
+// Lively opens the wallpaper from disk (file://): a video read from disk would be blocked from WebGL, so there the video
+// ships inside a script (like the car models) and plays from a same-page blob URL.
+const wpPlateBlobs = {};
+async function wpPlateSrc(src) {
+  const js = window.GARAJ_PLATE_JS && window.GARAJ_PLATE_JS[src];
+  if (!js) return wpPlateURL(src);
+  if (wpPlateBlobs[src]) return wpPlateBlobs[src];
+  if (!(window.GARAJ_PLATEDATA && window.GARAJ_PLATEDATA[src])) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = js; sc.onload = res; sc.onerror = () => rej(new Error('video yüklenemedi')); document.head.appendChild(sc); });
+  const blob = await (await fetch('data:video/mp4;base64,' + window.GARAJ_PLATEDATA[src])).blob();
+  delete window.GARAJ_PLATEDATA[src];
+  return (wpPlateBlobs[src] = URL.createObjectURL(blob));
+}
+function wpPlateAvailable(id) { const P = WP_SCENES[id]?.plate; return !P || !window.GARAJ_PLATE_JS || !!window.GARAJ_PLATE_JS[P.src]; }
 function wpSeek(v, t) {
   return new Promise(res => {
     let done = false; const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', on); res(); };
@@ -2984,8 +2989,8 @@ for (const [id, P] of Object.entries(WP_PLATE_DEFS)) {
       const G = new THREE.Group();
       const v = document.createElement('video');
       Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
-      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.src = wpPlateURL(P.src);
-      v.play().catch(() => { });
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      wpPlateSrc(P.src).then(u => { if (S.video !== v) return; v.src = u; v.play().catch(() => { }); }).catch(e => console.error(e));
       S.video = v;
       const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
       S.tex = tex;
@@ -3035,7 +3040,7 @@ for (const [id, P] of Object.entries(WP_PLATE_DEFS)) {
   };
 }
 
-const WP_ORDER = ['r-wetnight', 'r-sunset', 'r-tunnel', 'highway', 'tunnel', 'neon', 'sunset', 'drift', 'showroom'];
+const WP_ORDER = ['r-wetnight', 'r-sunset', 'r-tunnel', 'highway', 'tunnel', 'neon', 'sunset', 'showroom'];
 
 // ---------- enter / leave / tick
 function wpEnter(id) {
@@ -3101,7 +3106,6 @@ function wpApplyPlate(S, def, t, aspect) {
   camera.fov = fov; camera.clearViewOffset(); camera.updateProjectionMatrix();
   car.root.position.set(P.car.x, 0, P.car.z); car.root.rotation.y = P.car.yaw;
   for (const w of wpPrepWheels(car)) w.pivot.rotation.x = P.speed * t / w.r;
-  if (P.speed && car.body) car.body.position.y = 0.003 * Math.sin(t * 41) + 0.002 * Math.sin(t * 27.1);
   def.update(S, t);
   renderer.toneMappingExposure = cfg.exposure;
   if (combine) { combine.uniforms.uGrain.value = P.grain || 0; combine.uniforms.uT.value = (t * 97.13) % 13; }
@@ -3120,11 +3124,10 @@ function wpApply(t, aspect) {
     w.pivot.rotation.x = turns * Math.PI * 2 * t / def.dur;
   }
   // a little life in the body: tiny road vibration
-  if (def.speed) car.body && (car.body.position.y = 0.004 * Math.sin(t * 37) + 0.003 * Math.sin(t * 23.3));
   const c = wpShotCam(S, t, def.dur);
   let p = c.p;
   const sh = S.shots.find(s => t >= s.t0 && t < s.t1) || S.shots[0];
-  if (sh.orbit) { const a = t / def.dur * Math.PI * 2 + 0.6, d = 7.2; p = [Math.sin(a) * d, 1.25 + 0.2 * Math.sin(a * 2), Math.cos(a) * d]; }
+  if (false && sh.orbit) { const a = t / def.dur * Math.PI * 2 + 0.6, d = 7.2; p = [Math.sin(a) * d, 1.25 + 0.2 * Math.sin(a * 2), Math.cos(a) * d]; }
   const pos = wpFit(p, c.l, c.fov, aspect, 2.45);
   // stay inside the street / tunnel: slide along it instead of going through the walls
   if (S.xMax && Math.abs(pos.x) > S.xMax) {
