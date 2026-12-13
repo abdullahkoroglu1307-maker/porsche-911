@@ -1,4 +1,4 @@
-const V='g911-1797171794';
+const V='g911-1797174159';
 // app shell + engine + models are kept on the phone after the first visit, so the app opens offline
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
