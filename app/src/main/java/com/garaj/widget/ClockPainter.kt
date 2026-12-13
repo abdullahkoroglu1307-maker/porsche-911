@@ -14,7 +14,8 @@ object ClockPainter {
     private val MONTHS = arrayOf("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 
     /** Saat bloğunun ekrandaki dikey yeri (0..1, bloğun üst kenarı). */
-    fun topFrac(c: WallStore.Clock) = when (c.pos) { "mid" -> 0.34f; "bot" -> 0.66f; else -> 0.09f }
+    fun topFrac(c: WallStore.Clock) = if (c.style == "tall") when (c.pos) { "mid" -> 0.18f; "bot" -> 0.5f; else -> 0.06f }
+        else when (c.pos) { "mid" -> 0.34f; "bot" -> 0.66f; else -> 0.09f }
 
     fun paint(w: Int, h: Int, c: WallStore.Clock): Bitmap? {
         if (c.style == "none") return null
@@ -41,6 +42,17 @@ object ClockPainter {
             else -> { p.typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL); p.letterSpacing = -0.02f }
         }
         val fm = p.fontMetrics
+        if (c.style == "tall") {
+            // One UI derinlik saati: üst üste, ince, dar ve uzun rakamlar
+            p.typeface = Typeface.create("sans-serif-condensed-light", Typeface.NORMAL)
+            p.textSize = when (c.size) { "s" -> 0.30f; "l" -> 0.50f; else -> 0.40f } * w; p.letterSpacing = -0.035f
+            val asc = -p.fontMetrics.ascent; val sy = 1.5f
+            cv.save(); cv.scale(1f, sy, w / 2f, y)
+            var yy = y + asc * 0.9f; cv.drawText(hh, w / 2f, yy, p)
+            yy += asc * 0.86f; cv.drawText(mm, w / 2f, yy, p)
+            cv.restore()
+            return bmp
+        }
         if (c.style == "stack") {
             y += -fm.ascent * 0.92f; cv.drawText(hh, w / 2f, y, p)
             y += (-fm.ascent) * 0.86f; cv.drawText(mm, w / 2f, y, p)

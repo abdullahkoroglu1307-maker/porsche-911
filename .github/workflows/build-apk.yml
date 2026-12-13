@@ -1,66 +1,19 @@
 name: APK oluştur
 on:
   push:
-    branches: [main]
   workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: apk
-  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      # the same signing key for every build (kept in GitHub's cache, never in the repository):
-      # Android installs an update over the old app only when the signature matches
-      - name: İmza anahtarını geri yükle
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: garaj911-debug-keystore-v1
-      - name: İmza anahtarı yoksa oluştur (yalnızca ilk derlemede)
-        run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-          keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 SHA256
-      - name: Kalıcı imza anahtarı (GitHub secrets)
-        env:
-          KS: ${{ secrets.GARAJ_KEYSTORE }}
-        run: |
-          if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/garaj.keystore"
-            echo "GARAJ_KS=$RUNNER_TEMP/garaj.keystore" >> "$GITHUB_ENV"
-            echo "Kalıcı anahtar kullanılıyor"
-          else
-            echo "Secret yok: önbellekteki anahtar kullanılıyor"
-          fi
       - run: chmod +x gradlew && ./gradlew assembleDebug
-        env:
-          GARAJ_KS_PASS: ${{ secrets.GARAJ_KEYSTORE_PASSWORD }}
-      - name: İmzayı göster
-        run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256"
-      - name: APK'yı adlandır
-        run: cp app/build/outputs/apk/debug/app-debug.apk Garaj911.apk
       - uses: actions/upload-artifact@v4
         with:
           name: garaj911-apk
-          path: Garaj911.apk
-      - name: Son sürüm olarak yayınla
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete son-surum --yes --cleanup-tag || true
-          gh release create son-surum Garaj911.apk \
-            --title "Garaj 911 — son sürüm" \
-            --notes "Otomatik derleme: ${GITHUB_SHA::7}. Telefona indirip kur: Garaj911.apk" \
-            --target "$GITHUB_SHA" --latest
+          path: app/build/outputs/apk/debug/*.apk

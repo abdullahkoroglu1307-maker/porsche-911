@@ -115,7 +115,8 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun wallDone(scene: String, clockJson: String) {
+        fun wallDone(scene: String, clockJson: String, depth: Boolean) {
+            WallStore.setDepth(applicationContext, depth)
             WallStore.setClock(applicationContext, clockJson)
             WallStore.setMode(applicationContext, "video", scene)
         }

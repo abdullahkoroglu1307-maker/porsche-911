@@ -36,7 +36,7 @@ class VideoWallEngine(private val svc: android.service.wallpaper.WallpaperServic
     private var eglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
     private var config: EGLConfig? = null
     private var oesTex = 0; private var clockTex = 0
-    private var progVideo = 0; private var progClock = 0
+    private var progVideo = 0; private var progClock = 0; private var progClockD = 0
     private var st: SurfaceTexture? = null
     private var player: MediaPlayer? = null
     private var vw = 0; private var vh = 0
@@ -113,6 +113,13 @@ class VideoWallEngine(private val svc: android.service.wallpaper.WallpaperServic
             "attribute vec2 aPos; attribute vec2 aUv; uniform vec4 uRect; varying vec2 vUv;" +
                 "void main(){ vec2 p = uRect.xy + (aPos * 0.5 + 0.5) * uRect.zw; gl_Position = vec4(p, 0.0, 1.0); vUv = vec2(aUv.x, 1.0 - aUv.y); }",
             "precision mediump float; uniform sampler2D uT; varying vec2 vUv; void main(){ gl_FragColor = texture2D(uT, vUv); }")
+        // derinlik: saat, videonun sağ üstündeki araba siluetinin olduğu yerde kesilir (saat arabanın arkasında kalır)
+        progClockD = program(
+            "attribute vec2 aPos; attribute vec2 aUv; uniform vec4 uRect; uniform vec4 uCrop; uniform mat4 uTex; varying vec2 vUv; varying vec2 vM;" +
+                "void main(){ vec2 p = uRect.xy + (aPos * 0.5 + 0.5) * uRect.zw; gl_Position = vec4(p, 0.0, 1.0); vUv = vec2(aUv.x, 1.0 - aUv.y);" +
+                " vec2 s = (p * 0.5 + 0.5) * uCrop.xy + uCrop.zw; vM = (uTex * vec4(2.0 / 3.0 + s.x / 3.0, 0.5 + s.y * 0.5, 0.0, 1.0)).xy; }",
+            "#extension GL_OES_EGL_image_external : require\nprecision mediump float; uniform sampler2D uT; uniform samplerExternalOES uM; varying vec2 vUv; varying vec2 vM;" +
+                "void main(){ float m = smoothstep(0.25, 0.75, texture2D(uM, vM).r); gl_FragColor = texture2D(uT, vUv) * (1.0 - m); }")
         val s = SurfaceTexture(oesTex)
         s.setOnFrameAvailableListener({ h?.post { draw() } }, h)
         st = s
@@ -164,7 +171,7 @@ class VideoWallEngine(private val svc: android.service.wallpaper.WallpaperServic
         val key = "${cal.get(Calendar.HOUR_OF_DAY)}:${cal.get(Calendar.MINUTE)}|${WallStore.version(ctx)}|$sw"
         if (key == clockKey) return
         clockKey = key
-        val bh = (sw * 0.62f).toInt()
+        val bh = if (c.style == "tall") (sw * 1.45f).toInt().coerceAtMost(sh) else (sw * 0.62f).toInt()
         val bmp: Bitmap = ClockPainter.paint(sw, bh, c) ?: run { clockH = 0; return }
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, clockTex)
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
@@ -180,14 +187,19 @@ class VideoWallEngine(private val svc: android.service.wallpaper.WallpaperServic
         GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 16, quad); GLES20.glEnableVertexAttribArray(0)
         quad.position(2)
         GLES20.glVertexAttribPointer(1, 2, GLES20.GL_FLOAT, false, 16, quad); GLES20.glEnableVertexAttribArray(1)
+        val depthVid = WallStore.depth(ctx) && vw * 10 > vh * 6  // renk + sağ üstte siluet
+        var cx = 1f; var cy = 1f; var ox = 0f; var oy = 0f
         if (player != null && vw > 0) {
-            // centre-crop the video to the screen
-            val va = vw.toFloat() / vh; val sa = sw.toFloat() / sh
+            // centre-crop the video to the screen (only the colour part when the silhouette rides along)
+            val cw = if (depthVid) vw * 2f / 3f else vw.toFloat()
+            val va = cw / vh; val sa = sw.toFloat() / sh
             var sx = 1f; var sy = 1f
             if (va > sa) sx = sa / va else sy = va / sa
+            cx = sx; cy = sy; ox = (1 - sx) / 2; oy = (1 - sy) / 2
+            val k = if (depthVid) 2f / 3f else 1f
             GLES20.glUseProgram(progVideo)
             GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(progVideo, "uTex"), 1, false, tex, 0)
-            GLES20.glUniform4f(GLES20.glGetUniformLocation(progVideo, "uCrop"), sx, sy, (1 - sx) / 2, (1 - sy) / 2)
+            GLES20.glUniform4f(GLES20.glGetUniformLocation(progVideo, "uCrop"), sx * k, sy, ox * k, oy)
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
             GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTex)
             GLES20.glUniform1i(GLES20.glGetUniformLocation(progVideo, "uT"), 0)
@@ -201,11 +213,21 @@ class VideoWallEngine(private val svc: android.service.wallpaper.WallpaperServic
                 val hN = clockH.toFloat() / sh * 2f
                 val y0 = 1f - top * 2f - hN
                 GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-                GLES20.glUseProgram(progClock)
-                GLES20.glUniform4f(GLES20.glGetUniformLocation(progClock, "uRect"), -1f, y0, 2f, hN)
+                val useD = depthVid && c.style == "tall" && player != null
+                val pr = if (useD) progClockD else progClock
+                GLES20.glUseProgram(pr)
+                GLES20.glUniform4f(GLES20.glGetUniformLocation(pr, "uRect"), -1f, y0, 2f, hN)
                 GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
                 GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, clockTex)
-                GLES20.glUniform1i(GLES20.glGetUniformLocation(progClock, "uT"), 0)
+                GLES20.glUniform1i(GLES20.glGetUniformLocation(pr, "uT"), 0)
+                if (useD) {
+                    GLES20.glUniform4f(GLES20.glGetUniformLocation(pr, "uCrop"), cx, cy, ox, oy)
+                    GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(pr, "uTex"), 1, false, tex, 0)
+                    GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
+                    GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTex)
+                    GLES20.glUniform1i(GLES20.glGetUniformLocation(pr, "uM"), 1)
+                    GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+                }
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
                 GLES20.glDisable(GLES20.GL_BLEND)
             }

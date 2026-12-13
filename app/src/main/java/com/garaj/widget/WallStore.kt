@@ -13,6 +13,9 @@ object WallStore {
     fun mode(ctx: Context): String = sp(ctx).getString("mode", "frames") ?: "frames"   // frames | video
     fun scene(ctx: Context): String = sp(ctx).getString("scene", "") ?: ""
     fun version(ctx: Context) = sp(ctx).getInt("ver", 0)
+    /** Video sağ üstünde arabanın siluetini taşıyor mu (saat arabanın arkasına geçer). */
+    fun depth(ctx: Context) = sp(ctx).getBoolean("depth", false)
+    fun setDepth(ctx: Context, d: Boolean) { sp(ctx).edit().putBoolean("depth", d).apply() }
 
     fun clock(ctx: Context): Clock = try { Clock.from(JSONObject(sp(ctx).getString("clock", "{}") ?: "{}")) } catch (e: Exception) { Clock() }
 

@@ -179,6 +179,10 @@ html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
 #wpClock.st-race u{display:block;width:26%;height:5px;margin:1.2vh auto 0;background:#d5001c;border-radius:3px}
 #wpClock.st-stack b{font-weight:700;line-height:.86}
 #wpClock.st-mono b{font-family:'Roboto Mono',ui-monospace,monospace;font-weight:500}
+#wpClock.depth{top:0;bottom:0;padding-top:calc(env(safe-area-inset-top) + 6vh)}#wpClock.depth.pos-mid{top:0;padding-top:18vh}#wpClock.depth.pos-bot{top:0;bottom:0;padding-top:46vh}
+#wpClock .tall{transform:scaleY(1.5);transform-origin:50% 0;margin-top:.4vh}
+#wpClock .tall b{font-family:'Roboto Flex','Roboto Condensed','Arial Narrow',Roboto,system-ui,sans-serif;font-stretch:condensed;font-weight:200;line-height:.8;letter-spacing:-.035em}
+#wpClock.depth.sz-s .tall b{font-size:min(30vw,15vh)}#wpClock.depth.sz-m .tall b{font-size:min(40vw,19vh)}#wpClock.depth.sz-l .tall b{font-size:min(50vw,23vh)}
 #wpClock.st-mono i{position:absolute;inset:0;opacity:.1;font-style:normal}
 .wpcards .card{min-height:74px}
 html[data-mode=wallpaper]:not([data-interact=on]) body{pointer-events:none;user-select:none;-webkit-user-select:none}
@@ -535,6 +539,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
@@ -1826,9 +1831,9 @@ function setupComposer() {
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.12, 0.0);
   bloomComposer.addPass(bloom);
   combine = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, tBloom: { value: null }, uK: { value: 0 }, uGrain: { value: 0 }, uT: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, tBloom: { value: null }, uK: { value: 0 }, uGrain: { value: 0 }, uT: { value: 0 }, uVig: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D tDiffuse, tBloom; uniform float uK, uGrain, uT; varying vec2 vUv; float hsh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c.rgb)) || any(isinf(c.rgb))) c.rgb = vec3(0.0); c.rgb = min(c.rgb, vec3(40.0)); if (uK > 0.0) { vec3 g = max(texture2D(tBloom, vUv).rgb - 0.004, 0.0) * uK; c.rgb += g; c.a = max(c.a, clamp(dot(g, vec3(0.5, 0.4, 0.1)), 0.0, 1.0)); } if (uGrain > 0.0) c.rgb *= 1.0 + (hsh(vUv * 1543.0 + uT) - 0.5) * uGrain; gl_FragColor = c; }',
+    fragmentShader: 'uniform sampler2D tDiffuse, tBloom; uniform float uK, uGrain, uT, uVig; varying vec2 vUv; float hsh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c.rgb)) || any(isinf(c.rgb))) c.rgb = vec3(0.0); c.rgb = min(c.rgb, vec3(40.0)); if (uK > 0.0) { vec3 g = max(texture2D(tBloom, vUv).rgb - 0.004, 0.0) * uK; c.rgb += g; c.a = max(c.a, clamp(dot(g, vec3(0.5, 0.4, 0.1)), 0.0, 1.0)); } if (uGrain > 0.0) c.rgb *= 1.0 + (hsh(vUv * 1543.0 + uT) - 0.5) * uGrain; if (uVig > 0.0) c.rgb *= 1.0 - uVig * smoothstep(0.32, 0.9, length((vUv - 0.5) * vec2(1.0, 1.25))); gl_FragColor = c; }',
   });
   composer.addPass(combine);
   composer.addPass(new OutputPass());
@@ -1946,7 +1951,9 @@ function updateVisuals(dt, frozenBlink) {
   const tailLevel = (S.lights || run) ? 1.4 : 0;
   const night = cfg.env === 'night' ? 1.6 : 1;
   const em = car.emissive, brakeOn = t < S.brakeUntil;
-  const setE = (list, col, k) => { for (const m of list || []) { m.emissive.copy(col); m.emissiveIntensity = k; } };
+  // wallpaper scenes fade the lamps in and out (wp.lampH: front lamps, wp.lampT: rear lamps)
+  const lampK = list => !wp.on ? 1 : (list === em.tail || list === em.brake || list === em.reverse) ? wp.lampT : wp.lampH;
+  const setE = (list, col, k) => { const f = lampK(list); for (const m of list || []) { m.emissive.copy(col); m.emissiveIntensity = k * f; } };
   if (car.lampU) {
     // real lamp geometry: white / red base, amber blinks in the outer part of each lamp unit (as on the car)
     setE(em.head, LC.head, headOn ? 7 : (drlOn && !em.drl.length) ? 2.2 : 0);
@@ -2042,6 +2049,7 @@ function frame(now) {
   updateTach();
   if (CS.dirty) CS.update();
   renderFrame();
+  if (wp.on) wpDepthMask();
   if (firstFrame) { firstFrame = false; $('#boot').classList.add('gone'); }
 }
 document.addEventListener('visibilitychange', () => {
@@ -2471,7 +2479,7 @@ const LIVELY_ENVS = Object.keys(ENVS);
 const LIVELY_WHEELS = Object.keys(WHEEL_COLORS);
 // Lively (Windows): every setting from the Customise panel. The wallpaper ignores the mouse unless "interact" is on,
 // so clicking the desktop never presses a button or drags the car.
-const LIVELY_SCENES = ['studio', 'r-wetnight', 'r-tunnel', 'highway', 'tunnel', 'neon', 'sunset', 'showroom'];
+const LIVELY_SCENES = ['st-reveal', 'st-mono', 'st-red', 'st-brake', 'st-smoke', 'r-wetnight', 'r-tunnel', 'studio'];
 const LIVELY_CLOCK_COLORS = ['#ffffff', '#d5001c', '#f2b632', '#ff6a13', '#7fd6ff', 'paint'];
 function livelyScene() {
   if (MODE !== 'wallpaper' || !car) return;
@@ -2531,14 +2539,14 @@ if (MODE === 'wallpaper') {
 // Each scene has a few camera shots joined by flash cuts; "Duvar kâğıdı yap" records one loop to an MP4
 // (WebCodecs H.264 + mp4-muxer, 3-sample motion blur) that the Android live wallpaper plays with a live clock on top.
 
-const WP_CLOCK_STYLES = [['thin', 'İnce'], ['bold', 'Kalın'], ['race', 'Yarış'], ['stack', 'Üst üste'], ['mono', 'Dijital'], ['none', 'Saat yok']];
+const WP_CLOCK_STYLES = [['thin', 'İnce'], ['bold', 'Kalın'], ['race', 'Yarış'], ['stack', 'Üst üste'], ['mono', 'Dijital'], ['tall', 'Derinlik efekti'], ['none', 'Saat yok']];
 const WP_CLOCK_COLORS = [['#ffffff', 'Beyaz'], ['#d5001c', 'Guards Red'], ['#f2b632', 'Racing Yellow'], ['#ff6a13', 'Lava Orange'], ['#7fd6ff', 'Buz mavisi'], ['paint', 'Araba rengi']];
 const WP_CLOCK_POS = [['top', 'Üstte'], ['mid', 'Ortada'], ['bot', 'Altta']];
 const WP_CLOCK_SIZE = [['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']];
 const WP_CLOCK_WHERE = [['both', 'Her yerde'], ['home', 'Sadece ana ekran'], ['lock', 'Sadece kilit ekranı']];
-for (const [k, v] of Object.entries({ wpScene: 'highway', clockStyle: 'thin', clockColor: '#ffffff', clockPos: 'top', clockSize: 'm', clockDate: true, clockWhere: 'home' })) if (cfg[k] === undefined) cfg[k] = v;
+for (const [k, v] of Object.entries({ wpScene: 'st-reveal', clockStyle: 'tall', clockColor: '#ffffff', clockPos: 'top', clockSize: 'm', clockDate: true, clockWhere: 'home' })) if (cfg[k] === undefined) cfg[k] = v;
 
-const wp = { on: false, id: null, t: 0, G: null, S: null, keep: null, rec: false, wheels: null };
+const wp = { on: false, id: null, t: 0, G: null, S: null, keep: null, rec: false, wheels: null, lampH: 1, lampT: 1 };
 
 // ---------- small helpers
 const wpRepeat = (z, span) => ((z % span) + span) % span;
@@ -3035,7 +3043,237 @@ for (const [id, P] of Object.entries(WP_PLATE_DEFS)) {
   };
 }
 
-const WP_ORDER = ['r-wetnight', 'r-sunset', 'r-tunnel', 'highway', 'tunnel', 'neon', 'sunset', 'showroom'];
+// ============================================================ cinematic studio wallpapers
+// Dark photo studio looks: soft area lights, a glossy floor that really reflects the car, light beams in haze,
+// drifting dust, lamps that fade in. The camera only breathes (tiny, very slow sine drift) so the loop is seamless.
+let stRectInit = false;
+function stInitRect() { if (!stRectInit) { RectAreaLightUniformsLib.init(); stRectInit = true; } }
+function stGlow(mesh) { mesh.layers.enable(L_LAMP); return mesh; }
+function stFloor(G, S, o) {
+  const base = new THREE.Mesh(new THREE.CircleGeometry(60, 96), new THREE.MeshStandardMaterial({ color: o.color, roughness: o.rough ?? 0.42, metalness: 0.0, envMapIntensity: o.envK ?? 0.6 }));
+  base.rotation.x = -Math.PI / 2; G.add(base);
+  if (o.reflect) {
+    const refl = new Reflector(new THREE.PlaneGeometry(30, 30), {
+      textureWidth: 640, textureHeight: 1280, clipBias: 0.003,
+      shader: {
+        name: 'GlossFloor',
+        uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uK: { value: o.reflect }, uR: { value: o.fade || 5.5 }, uBlur: { value: o.blur || 0.004 } },
+        vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW; void main(){ vUv = textureMatrix * vec4(position, 1.0); vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform sampler2D tDiffuse; uniform float uK, uR, uBlur; varying vec4 vUv; varying vec3 vW;' +
+          'void main(){ vec2 uv = vUv.xy / vUv.w; vec4 r = vec4(0.0); float ws = 0.0;' +
+          ' for (int i = -4; i <= 4; i++) for (int j = -1; j <= 1; j++) { float w = (1.0 - abs(float(i)) / 5.0) * (j == 0 ? 1.0 : 0.6); r += texture2D(tDiffuse, uv + vec2(float(j) * uBlur * 0.6, float(i) * uBlur)) * w; ws += w; }' +
+          ' r /= ws; float a = r.a * uK * (1.0 - smoothstep(uR * 0.35, uR, length(vW.xz)));' +
+          ' gl_FragColor = vec4(r.rgb, a); }',
+      },
+    });
+    refl.material.transparent = true; refl.material.depthWrite = false;
+    refl.rotation.x = -Math.PI / 2; refl.position.y = 0.002; refl.renderOrder = 1; refl.userData.noCS = true;
+    const orig = refl.onBeforeRender;
+    refl.onBeforeRender = function (r, sc, cam) {
+      const cv = CS.group.visible, ca = r.getClearAlpha(), cc = r.getClearColor(new THREE.Color());
+      CS.group.visible = false; r.setClearColor(0x000000, 0);
+      orig.call(this, r, sc, cam);
+      CS.group.visible = cv; r.setClearColor(cc, ca);
+    };
+    G.add(refl); S.refl = refl;
+  }
+}
+function stCone(G, pos, rTop, rBot, h, color, k) { // volumetric light beam in haze
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 48, 1, true), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+    uniforms: { uC: { value: new THREE.Color(color).multiplyScalar(k) }, uK: { value: 1 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); vY = uv.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float e = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); float f = smoothstep(0.0, 0.85, vY) * (0.25 + 0.75 * vY); gl_FragColor = vec4(uC * e * f * uK * 0.18, 1.0); }',
+  }));
+  m.position.set(...pos); m.position.y -= h / 2; m.userData.noCS = true; G.add(m); return m;
+}
+function stDust(G, S, n, box, color, size) { // slow floating dust, periodic so the loop is seamless
+  const pos = new Float32Array(n * 3), r = mulberry(17), base = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { base[i * 4] = (r() - 0.5) * box[0]; base[i * 4 + 1] = r() * box[1]; base[i * 4 + 2] = (r() - 0.5) * box[2]; base[i * 4 + 3] = r() * 6.283; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const tex = wpCanvasTex(32, 32, (x, w, h) => { const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size, map: tex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+  pts.userData.noCS = true; G.add(pts);
+  S.dust = { g, base, n };
+}
+function stDustUpdate(S, t, dur) {
+  if (!S.dust) return; const { g, base, n } = S.dust, p = g.attributes.position.array, w = Math.PI * 2 / dur;
+  for (let i = 0; i < n; i++) { const ph = base[i * 4 + 3]; p[i * 3] = base[i * 4] + 0.18 * Math.sin(w * t + ph); p[i * 3 + 1] = base[i * 4 + 1] + 0.12 * Math.sin(w * t * 2 + ph * 1.7); p[i * 3 + 2] = base[i * 4 + 2] + 0.18 * Math.cos(w * t + ph * 0.6); }
+  g.attributes.position.needsUpdate = true;
+}
+function stSmoke(G, S, n, area, color, opacity) { // low drifting smoke sheets
+  const tex = wpCanvasTex(128, 128, (x, w, h) => { const r = mulberry(5); for (let i = 0; i < 26; i++) { const cx = 20 + r() * 88, cy = 30 + r() * 68, rr = 14 + r() * 30; const gr = x.createRadialGradient(cx, cy, 0, cx, cy, rr); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); } });
+  S.smoke = [];
+  const r = mulberry(29);
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(area[0] * (0.5 + r() * 0.5), area[1] * (0.6 + r() * 0.6)), new THREE.MeshBasicMaterial({ map: tex, color, transparent: true, opacity, depthWrite: false, fog: false }));
+    m.userData.noCS = true; m.userData.base = [(r() - 0.5) * area[2], m.geometry.parameters.height * 0.5 + 0.05 + r() * 0.4, -1.2 + (r() - 0.7) * area[3], r() * 6.283];
+    G.add(m); S.smoke.push(m);
+  }
+}
+function stSmokeUpdate(S, t, dur) {
+  if (!S.smoke) return; const w = Math.PI * 2 / dur;
+  for (const m of S.smoke) { const [x, y, z, ph] = m.userData.base; m.position.set(x + 0.6 * Math.sin(w * t + ph), y, z + 0.4 * Math.cos(w * t + ph)); m.quaternion.copy(camera.quaternion); }
+}
+function stEnvStudio(panels, room) {
+  return wpEnv(es => { wpEnvRoom(es, room || '#020203'); for (const p of panels) wpEnvPanel(es, p[0], p[1], p[2], p[3], p[4], p[5]); });
+}
+function stWheel(side, front) { // wheel pivot by side (+x / -x) and axle (front +z / rear -z)
+  const ws = wpPrepWheels(car); let best = null, bs = -1e9;
+  for (const w of ws) { const p = w.pivot.getWorldPosition(new THREE.Vector3()); const sc = Math.sign(p.x) * side * 10 + Math.sign(p.z) * (front ? 1 : -1); if (sc > bs) { bs = sc; best = w; } }
+  return best;
+}
+const ST = (o) => Object.assign({ studio: true, speed: 0 }, o);
+const WP_STUDIO = {
+  'st-reveal': ST({ name: 'Karanlıktan', desc: 'Simsiyah stüdyo, ışık gövdeyi süzülerek ortaya çıkarır, stop bandı yanar', dur: 12,
+    build(S) {
+      stInitRect(); const G = new THREE.Group();
+      G.add(wpSky(['#010102', '#030304', '#010102']));
+      stFloor(G, S, { color: '#020203', rough: 0.55, reflect: 0.55, fade: 6.5, blur: 0.0035 });
+      // the sweeping light: a long soft bar overhead that glides from the nose to the tail
+      S.bar = new THREE.RectAreaLight('#ffffff', 0, 3.2, 0.5); S.bar.rotation.x = -Math.PI / 2; G.add(S.bar);
+      S.fill = new THREE.RectAreaLight('#dfe6ff', 0, 5, 3); S.fill.position.set(-2.5, 3.2, 1.5); S.fill.lookAt(0, 0.4, 0); G.add(S.fill);
+      const rim = new THREE.SpotLight('#9fb4ff', 18, 14, 0.5, 0.8, 1.5); rim.position.set(1.5, 3.2, -6); rim.target.position.set(0, 0.5, 0); G.add(rim, rim.target);
+      S.env = stEnvStudio([['#ffffff', 1.4, 8, 0.25, [0, 5, 0], [0, 0, 0]], ['#8090b0', 0.35, 0.3, 4, [-6, 1.5, 0]], ['#8090b0', 0.35, 0.3, 4, [6, 1.5, 0]]]);
+      S.fog = new THREE.FogExp2('#020203', 0.045); S.exposure = 1.1; S.vig = 0.55; S.grain = 0.02; S.envI = 0.9;
+      stDust(G, S, 260, [10, 4, 10], '#cfd6e6', 0.025);
+      S.cam = { p: [-3.7, 0.72, -4.7], l: [0, 0.62, 0.15], fov: 33, drift: [0.22, 0.04, 0.16] };
+      return G;
+    },
+    update(S, t, dur) {
+      const k = Math.min(1, Math.max(0, (t - 0.6) / 8.4)), e = k * k * (3 - 2 * k);
+      const z = 3.8 - e * 7.6, on = Math.sin(Math.PI * k) ** 0.8;
+      S.bar.position.set(0, 2.1, z); S.bar.intensity = 16 * on;
+      wp.lampT = Math.min(1, Math.max(0, (t - 1.8) / 2.2)) * Math.min(1, Math.max(0, (dur - t) / 1.2));
+      wp.lampH = 0.25 * wp.lampT;
+      S.fill.intensity = 2.2 * e * Math.min(1, Math.max(0, (dur - t) / 1.2));
+      stDustUpdate(S, t, dur);
+    } }),
+
+  'st-mono': ST({ name: 'Tek renk stüdyo', desc: 'Fon arabanın renginde, yumuşak ışık, araba çok yavaş döner', dur: 18,
+    build(S) {
+      stInitRect(); const G = new THREE.Group();
+      const pc = new THREE.Color(currentColor()?.hex || '#c4161c'); const hsl = {}; pc.getHSL(hsl);
+      const bgc = new THREE.Color().setHSL(hsl.h, Math.min(0.32, hsl.s * 0.45), hsl.l < 0.2 ? 0.34 : 0.62);
+      const top = bgc.clone().offsetHSL(0, -0.04, 0.08), low = bgc.clone().offsetHSL(0, 0, -0.06);
+      G.add(wpSky(['#' + top.getHexString(), '#' + bgc.getHexString(), '#' + low.getHexString()]));
+      stFloor(G, S, { color: '#' + bgc.clone().offsetHSL(0, 0, -0.04).getHexString(), rough: 0.85, reflect: 0, envK: 0.4 });
+      const top1 = new THREE.RectAreaLight('#ffffff', 5.5, 6, 6); top1.position.set(0, 4.6, 0.2); top1.lookAt(0, 0, 0); G.add(top1);
+      const side = new THREE.RectAreaLight('#ffffff', 2.2, 4, 2); side.position.set(5, 1.6, 1.5); side.lookAt(0, 0.6, 0); G.add(side);
+      S.env = stEnvStudio([['#ffffff', 2.2, 6, 6, [0, 6, 0], [0, 0, 0]], ['#ffffff', 1.1, 4, 2, [7, 2, 2]], ['#' + bgc.getHexString(), 0.9, 30, 6, [0, 2, -12]]], '#' + low.getHexString());
+      S.fog = new THREE.Fog('#' + bgc.getHexString(), 20, 40); S.exposure = 1.0; S.vig = 0.25; S.grain = 0.012; S.envI = 1.0; S.shadow = 1.15;
+      S.cam = { orbit: true, a0: 0.78, amp: 0.32, h: 1.15, l: [0, 0.55, 0], fov: 30, r: 7.4 };
+      return G;
+    },
+    update(S, t) { wp.lampH = 0.7; wp.lampT = 0.7; } }),
+
+  'st-red': ST({ name: 'Kırmızı oda', desc: 'Derin kırmızı ışık, siluet ve parlayan farlar', dur: 12,
+    build(S) {
+      stInitRect(); const G = new THREE.Group();
+      G.add(wpSky(['#060001', '#120204', '#030001']));
+      stFloor(G, S, { color: '#070203', rough: 0.7, reflect: 0.8, fade: 6, blur: 0.004 });
+      const back = new THREE.SpotLight('#ff1a2a', 40, 14, 0.75, 1, 1.4); back.position.set(-1.2, 2.6, -5.5); back.target.position.set(0, 0.6, 0); G.add(back, back.target);
+      const sideR = new THREE.SpotLight('#ff2030', 10, 10, 0.7, 1, 1.5); sideR.position.set(4.5, 1.4, 0.5); sideR.target.position.set(0, 0.6, 0); G.add(sideR, sideR.target);
+      { const tex = wpCanvasTex(256, 256, (x, w, h) => { const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,50,60,.8)'); gr.addColorStop(0.45, 'rgba(255,25,40,.32)'); gr.addColorStop(1, 'rgba(255,0,20,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(18, 11), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.3, 1.3, 1.3) }));
+        glow.position.set(-0.8, 2.0, -7.5); glow.userData.noCS = true; G.add(glow); }
+      const fillR = new THREE.SpotLight('#ff3a40', 14, 12, 0.6, 0.9, 1.5); fillR.position.set(3.5, 2.5, 4.5); fillR.target.position.set(0, 0.5, 0); G.add(fillR, fillR.target);
+      S.cone = stCone(G, [-1.2, 4.2, -4.6], 0.4, 2.6, 4.2, '#ff2a35', 1.0);
+      S.env = stEnvStudio([['#ff1a2a', 2.6, 6, 3, [-1.5, 2.5, -7]], ['#ff2030', 1.2, 3, 1.5, [6, 1.2, 0.8]], ['#ffffff', 0.08, 6, 6, [0, 6, 0]]], '#050001');
+      S.fog = new THREE.FogExp2('#0c0103', 0.05); S.exposure = 1.0; S.vig = 0.5; S.grain = 0.025; S.envI = 1.0;
+      stDust(G, S, 200, [9, 4, 9], '#ff9aa0', 0.022);
+      S.cam = { p: [2.6, 0.55, 3.9], l: [0.3, 0.55, 0.9], fov: 36, drift: [0.28, 0.03, -0.1] };
+      return G;
+    },
+    update(S, t, dur) { wp.lampH = 1; wp.lampT = 1; S.cone.material.uniforms.uK.value = 0.85 + 0.15 * Math.sin(Math.PI * 2 * t / dur); stDustUpdate(S, t, dur); } }),
+
+  'st-brake': ST({ name: 'Kızgın disk', desc: 'Yakın çekim: jantın arkasında akkor halinde parlayan fren diski', dur: 8,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#020202', '#050404', '#020202']));
+      stFloor(G, S, { color: '#060606', rough: 0.62, reflect: 0.35, fade: 3.5, blur: 0.005 });
+      const w = stWheel(1, true); S.w = w;
+      const wc = w ? w.pivot.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0.8, 0.34, 1.3); S.wc = wc;
+      const R = w ? w.r : 0.34; S.R = R;
+      // glowing disc: a ring just inside the rim, hot in the middle band, cooler at the edges, flickering heat
+      S.disc = stGlow(new THREE.Mesh(new THREE.RingGeometry(R * 0.3, R * 0.78, 96, 1), new THREE.ShaderMaterial({
+        side: THREE.DoubleSide, fog: false, uniforms: { uT: { value: 0 }, uK: { value: 1 }, uR: { value: R } },
+        vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform float uT, uK; varying vec2 vP; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }' +
+          'uniform float uR; void main(){ float r = length(vP) / uR; float a = atan(vP.y, vP.x); float band = smoothstep(0.34, 0.5, r) * (1.0 - smoothstep(0.66, 0.78, r));' +
+          ' float n = 0.85 + 0.15 * sin(a * 7.0 + uT * 1.3) * sin(a * 3.0 - uT * 0.9); float holes = 0.85 + 0.15 * step(0.55, fract(a * 9.0 / 6.2832 + r * 3.0));' +
+          ' vec3 c = mix(vec3(0.6, 0.05, 0.0), vec3(1.0, 0.38, 0.03), band) + vec3(0.9, 0.55, 0.12) * pow(band, 3.0);' +
+          ' gl_FragColor = vec4(c * (0.1 + 0.85 * band) * n * holes * uK, 1.0); }',
+      })));
+      S.disc.position.copy(wc).add(new THREE.Vector3(-Math.sign(wc.x || 1) * 0.13, 0, 0)); S.disc.rotation.y = Math.PI / 2; G.add(S.disc);
+      // if the model has a real brake disc, make that metal glow instead of the stand-in ring
+      S.hot = []; const swaps = [];
+      for (const ww of wpPrepWheels(car)) ww.pivot.traverse(o => {
+        if (!o.isMesh) return; const ms = [].concat(o.material);
+        if (!ms.some(m => /(brake|disc|rotor)/i.test(m.name || '') && !/caliper/i.test(m.name || ''))) return;
+        const nm = ms.map(m => { if (!(/(brake|disc|rotor)/i.test(m.name || '') && !/caliper/i.test(m.name || ''))) return m; const c = m.clone(); c.emissive = new THREE.Color('#ff3300'); c.emissiveIntensity = 1.2; S.hot.push(c); return c; });
+        swaps.push([o, o.material]); o.material = Array.isArray(o.material) ? nm : nm[0]; o.layers.enable(L_LAMP);
+      });
+      if (S.hot.length) S.disc.visible = false;
+      S.cleanup = () => { for (const [o, m] of swaps) { o.material = m; o.layers.disable(L_LAMP); } S.hot.forEach(m => m.dispose()); };
+      S.heat = new THREE.PointLight('#ff6a10', 3.5, 1.6, 2); S.heat.position.copy(wc).add(new THREE.Vector3(0.05, 0, 0)); G.add(S.heat);
+      const rim = new THREE.SpotLight('#ffffff', 22, 9, 0.45, 0.9, 1.4); rim.position.set(wc.x + 1.5, 2.8, wc.z - 2.2); rim.target.position.copy(wc); G.add(rim, rim.target);
+      S.env = stEnvStudio([['#ffffff', 0.6, 4, 0.3, [2, 3, -2]], ['#ff6a10', 0.6, 2, 2, [2, 0.4, 0]]], '#020202');
+      S.fog = new THREE.FogExp2('#020202', 0.06); S.exposure = 1.0; S.vig = 0.6; S.grain = 0.025; S.envI = 0.85;
+      // embers rising slowly from the brake
+      stDust(G, S, 70, [0.6, 1.4, 0.8], '#ff8a2a', 0.018); S.dustOff = wc.clone();
+      S.cam = { p: [wc.x + 1.9, wc.y + 0.22, wc.z + 0.85], l: [wc.x, wc.y + 0.02, wc.z], fov: 34, drift: [0.03, 0.025, 0.08], noFit: true };
+      return G;
+    },
+    update(S, t, dur) {
+      S.disc.material.uniforms.uT.value = t * 2 * Math.PI / dur * 3; S.disc.material.uniforms.uK.value = 0.92 + 0.08 * Math.sin(2 * Math.PI * t / dur * 2);
+      S.heat.intensity = 3.2 + 0.5 * Math.sin(2 * Math.PI * t / dur * 4);
+      for (const m of S.hot) m.emissiveIntensity = 1.1 + 0.2 * Math.sin(2 * Math.PI * t / dur * 2);
+      if (S.w) S.w.pivot.rotation.x = 2 * Math.PI * 2 * t / dur; // two slow turns per loop
+      wp.lampH = 0; wp.lampT = 0.3;
+      stDustUpdate(S, t, dur);
+    } }),
+
+  'st-smoke': ST({ name: 'Duman ve ışık', desc: 'Sisli karanlık salon, tavandan ışık hüzmeleri, arkada kırmızı çizgi', dur: 14,
+    build(S) {
+      const G = new THREE.Group();
+      G.add(wpSky(['#030304', '#070709', '#020203']));
+      stFloor(G, S, { color: '#08080a', rough: 0.62, reflect: 0.5, fade: 9, blur: 0.0045 });
+      for (const x of [-2.2, 0, 2.2]) {
+        const sp = new THREE.SpotLight('#ffffff', 30, 12, 0.32, 0.75, 1.3); sp.position.set(x, 6, 0.2); sp.target.position.set(x * 0.4, 0, 0); G.add(sp, sp.target);
+        stCone(G, [x, 6, 0.2], 0.12, 1.9 + Math.abs(x) * 0.2, 6, '#e8eeff', 0.9);
+        G.add(stGlow(Object.assign(new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(6), side: THREE.DoubleSide })), {})));
+        const g = G.children[G.children.length - 1]; g.position.set(x, 5.98, 0.2); g.rotation.x = Math.PI / 2;
+      }
+      S.line = stGlow(new THREE.Mesh(new THREE.BoxGeometry(40, 0.035, 0.035), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff1020').multiplyScalar(5) })));
+      S.line.position.set(0, 0.75, -7); G.add(S.line);
+      const lineL = new THREE.SpotLight('#ff1020', 8, 12, 0.9, 1, 1.5); lineL.position.set(0, 0.9, -6.8); lineL.target.position.set(0, 0.6, 0); G.add(lineL, lineL.target);
+      S.env = stEnvStudio([['#ffffff', 1.6, 1.2, 1.2, [-2.2, 6, 0]], ['#ffffff', 1.6, 1.2, 1.2, [0, 6, 0]], ['#ffffff', 1.6, 1.2, 1.2, [2.2, 6, 0]], ['#ff1020', 1.2, 30, 0.15, [0, 0.8, -9]]], '#030304');
+      S.fog = new THREE.FogExp2('#08080b', 0.055); S.exposure = 1.05; S.vig = 0.5; S.grain = 0.022; S.envI = 0.9;
+      stSmoke(G, S, 12, [6, 1.6, 10, 5], '#b9c0cc', 0.17);
+      stDust(G, S, 260, [7, 5, 5], '#dfe6f5', 0.022);
+      S.cam = { p: [3.6, 0.85, 4.9], l: [0, 0.5, 0], fov: 33, drift: [-0.15, 0.04, -0.25] };
+      return G;
+    },
+    update(S, t, dur) { wp.lampH = 0.85; wp.lampT = 1; stDustUpdate(S, t, dur); stSmokeUpdate(S, t, dur); S.line.material.color.setRGB(5 * (0.85 + 0.15 * Math.sin(2 * Math.PI * t / dur)), 0.08, 0.16); } }),
+};
+Object.assign(WP_SCENES, WP_STUDIO);
+function wpApplyStudio(S, def, t, aspect) {
+  t = wpRepeat(t, def.dur);
+  def.update(S, t, def.dur);
+  const C = S.cam, w = Math.PI * 2 * t / def.dur;
+  let p, l = C.l;
+  if (C.orbit) { const a = C.a0 + C.amp * Math.sin(w); p = [Math.sin(a) * C.r, C.h, Math.cos(a) * C.r]; }
+  else { const d = C.drift || [0, 0, 0]; p = [C.p[0] + d[0] * Math.sin(w), C.p[1] + d[1] * Math.sin(w * 2), C.p[2] + d[2] * Math.sin(w)]; }
+  const pos = C.noFit ? new THREE.Vector3(...p) : wpFit(p, l, C.fov, aspect, 2.45);
+  camera.fov = C.fov; camera.position.copy(pos); camera.lookAt(...l);
+  { const W = 1000, H = Math.round(W / aspect); if (C.noFit) camera.clearViewOffset(); else camera.setViewOffset(W, H, 0, -H * (aspect < 0.8 ? 0.06 : 0.05), W, H); }
+  camera.updateProjectionMatrix();
+  renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure;
+  if (combine) { combine.uniforms.uGrain.value = S.grain || 0; combine.uniforms.uT.value = (t * 97.13) % 13; combine.uniforms.uVig.value = S.vig || 0; }
+}
+
+const WP_ORDER = ['st-reveal', 'st-mono', 'st-red', 'st-brake', 'st-smoke', 'r-wetnight', 'r-sunset', 'r-tunnel'];
 
 // ---------- enter / leave / tick
 function wpEnter(id) {
@@ -3054,9 +3292,10 @@ function wpEnter(id) {
   CS.mat.alphaMap.colorSpace = THREE.NoColorSpace; CS.mat.needsUpdate = true; CS.dirty = true;
   scene.environment = SC.env || wp.keep.env; scene.environmentIntensity = SC.envI || 1; scene.fog = SC.fog;
   if (def.plate) { CS.strength = def.plate.shadow; hemi.intensity = 0.05; }
+  if (def.studio) { CS.strength = SC.shadow || 0.9; hemi.intensity = id === 'st-mono' ? 0.3 : 0.015; }
   renderer.toneMappingExposure = (SC.exposure || 1) * cfg.exposure;
   camera.far = 1200; camera.near = 0.05;
-  hemi.intensity = 0.08; key.intensity = def.plate ? 0 : id === 'sunset' ? 0.4 : id === 'drift' ? 0.9 : 0.15; rim.intensity = 0;
+  hemi.intensity = 0.08; key.intensity = (def.plate || def.studio) ? 0 : id === 'sunset' ? 0.4 : id === 'drift' ? 0.9 : 0.15; rim.intensity = 0;
   controls.enabled = false; controls.autoRotate = false;
   wpWheelsOn(car, true);
   S.lights = def.plate ? !!def.plate.lights : true;
@@ -3066,12 +3305,14 @@ function wpEnter(id) {
 }
 function wpLeave(quiet) {
   if (!wp.on) return;
+  try { wp.S.cleanup?.(); } catch (e) { }
   scene.remove(wp.G);
   wp.G.traverse(o => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); }); });
   if (wp.S.video) { wp.S.video.pause(); wp.S.video.removeAttribute('src'); wp.S.video.load(); }
   wp.S.tex?.dispose(); wp.S.envRT?.dispose(); wp.S.pm?.dispose(); wp.S.envTex?.dispose();
   if (!wp.S.envRT) wp.S.env?.dispose?.();
-  if (combine) combine.uniforms.uGrain.value = 0;
+  if (combine) { combine.uniforms.uGrain.value = 0; combine.uniforms.uVig.value = 0; }
+  wp.lampH = 1; wp.lampT = 1;
   CS.strength = (ENVS[cfg.env] || ENVS.studio).shadow;
   const k = wp.keep;
   scene.environment = k.env; scene.environmentIntensity = k.envI; scene.fog = k.fog; renderer.toneMappingExposure = k.exp;
@@ -3109,6 +3350,7 @@ function wpShakeAt(P, t) { const a = P.shake, i = Math.floor(t * P.fps) % (a.len
 function wpApply(t, aspect) {
   const S = wp.S, def = WP_SCENES[wp.id];
   if (def.plate) return wpApplyPlate(S, def, t, aspect);
+  if (def.studio) return wpApplyStudio(S, def, t, aspect);
   t = wpRepeat(t, def.dur);
   const dist = def.speed * t;
   def.update(S, t, dist);
@@ -3140,6 +3382,47 @@ function wpApply(t, aspect) {
   S.lights = true;
 }
 function wpTick(step) { wp.t += step; const v = wp.S?.video; wpApply(v ? v.currentTime : wp.t, camera.aspect); }
+
+// ---------- depth effect: the clock sits behind the car (One UI / iOS style)
+// A silhouette of the car is rendered on its own layer; the clock is cut where the car is.
+const L_MATTE = 5;
+function wpMatteRender(w, h) {
+  if (!wp.mRT) { wp.mRT = new THREE.WebGLRenderTarget(w, h); wp.mMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide }); }
+  if (wp.mRT.width !== w || wp.mRT.height !== h) wp.mRT.setSize(w, h);
+  if (wp.mRoot !== car.root) { car.root.traverse(o => o.layers.enable(L_MATTE)); wp.mRoot = car.root; }
+  const bg = scene.background, ov = scene.overrideMaterial, lm = camera.layers.mask, rt = renderer.getRenderTarget();
+  const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), tm = renderer.toneMapping;
+  scene.background = null; scene.overrideMaterial = wp.mMat; camera.layers.set(L_MATTE); renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(wp.mRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  const px = wp.mPx && wp.mPx.length === w * h * 4 ? wp.mPx : (wp.mPx = new Uint8Array(w * h * 4));
+  renderer.readRenderTargetPixels(wp.mRT, 0, 0, w, h, px);
+  renderer.setRenderTarget(rt); renderer.setClearColor(cc, ca); renderer.toneMapping = tm;
+  scene.background = bg; scene.overrideMaterial = ov; camera.layers.mask = lm;
+  return px; // bottom row first
+}
+function wpMatteCanvas(w, h, invert) {
+  const px = wpMatteRender(w, h);
+  const c = wp.mCv && wp.mCv.width === w && wp.mCv.height === h ? wp.mCv : (wp.mCv = Object.assign(document.createElement('canvas'), { width: w, height: h }));
+  const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+  for (let y = 0; y < h; y++) {
+    const src = (h - 1 - y) * w * 4, dst = y * w * 4;
+    for (let i = 0; i < w * 4; i += 4) { const v = px[src + i]; if (invert) { d[dst + i] = d[dst + i + 1] = d[dst + i + 2] = 255; d[dst + i + 3] = 255 - v; } else { d[dst + i] = d[dst + i + 1] = d[dst + i + 2] = v; d[dst + i + 3] = 255; } }
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+function wpDepthMask() { // live preview (app + Lively): mask the HTML clock with the car silhouette
+  const el = $('#wpClock'); if (!el || cfg.clockStyle !== 'tall' || wp.rec || !wp.on) return;
+  const now = performance.now(); if (now - (wp.mT || 0) < 160) return; wp.mT = now;
+  const cv = renderer.domElement, r = cv.getBoundingClientRect(); if (!r.width) return;
+  const mh = 260, mw = Math.max(2, Math.round(mh * r.width / r.height));
+  const c = wpMatteCanvas(mw, mh, true);
+  // blur the edge one pixel so the cut looks like a lens, not a sticker
+  const url = c.toDataURL('image/png');
+  el.style.maskImage = el.style.webkitMaskImage = `url(${url})`;
+  el.style.maskSize = el.style.webkitMaskSize = `${r.width}px ${r.height}px`;
+  el.style.maskPosition = el.style.webkitMaskPosition = `${r.left}px ${r.top}px`;
+  el.style.maskRepeat = el.style.webkitMaskRepeat = 'no-repeat';
+}
 
 // ---------- UI: panel tab, floating bar, clock preview
 function renderWallTab() {
@@ -3174,7 +3457,11 @@ function wpClockDom() {
   const date = `${d.getDate()} ${WP_MONTHS[d.getMonth()]} ${WP_DAYS[d.getDay()]}`;
   el.className = `st-${cfg.clockStyle} pos-${cfg.clockPos} sz-${cfg.clockSize}`;
   el.style.setProperty('--cc', wpClockColor());
-  el.innerHTML = cfg.clockStyle === 'none' ? '' : cfg.clockStyle === 'stack'
+  el.classList.toggle('depth', cfg.clockStyle === 'tall');
+  if (cfg.clockStyle !== 'tall') el.style.maskImage = el.style.webkitMaskImage = '';
+  el.innerHTML = cfg.clockStyle === 'none' ? '' : cfg.clockStyle === 'tall'
+    ? `${cfg.clockDate ? `<small>${date}</small>` : ''}<div class="tall"><b>${hh}</b><b>${mm}</b></div>`
+    : cfg.clockStyle === 'stack'
     ? `${cfg.clockDate ? `<small>${date}</small>` : ''}<b>${hh}</b><b>${mm}</b>`
     : cfg.clockStyle === 'mono' ? `${cfg.clockDate ? `<small>${date}</small>` : ''}<b><i>88:88</i>${hh}:${mm}</b>`
       : `${cfg.clockDate ? `<small>${date}</small>` : ''}<b>${hh}:${mm}</b>${cfg.clockStyle === 'race' ? '<u></u>' : ''}`;
@@ -3204,12 +3491,13 @@ async function wpEncoderConfig(w, h) {
 async function wpRecord(onProg) {
   const def = WP_SCENES[wp.id];
   const sw = Math.min(screen.width, screen.height) || 400, shh = Math.max(screen.width, screen.height) || 860;
-  const W = 720, H = Math.round(W * shh / sw / 2) * 2;
+  const W = 720, H = Math.round(W * shh / sw / 2) * 2, DEPTH = cfg.clockStyle === 'tall', VW = DEPTH ? W + W / 2 : W;
+  wp.recDepth = DEPTH;
   const fps = def.plate ? (def.plate.fps || 30) : (window.__wpFps || 30), sub = window.__wpSub || 3, N = Math.round(def.dur * fps);
-  const cfgE = await wpEncoderConfig(W, H);
+  const cfgE = await wpEncoderConfig(VW, H);
   if (!cfgE) throw new Error('Bu cihaz video kodlamayı desteklemiyor');
   const { Muxer, ArrayBufferTarget } = await import(window.GARAJ_MUXER_URL || 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs');
-  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: VW, height: H, frameRate: fps }, fastStart: 'in-memory' });
   let encErr = null;
   const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { encErr = e; } });
   enc.configure(cfgE);
@@ -3219,7 +3507,10 @@ async function wpRecord(onProg) {
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   composer?.setSize(W, H); if (maskRT) { maskRT.setSize(W / 2, H / 2); bloomComposer.setSize(W / 2, H / 2); }
   camera.aspect = W / H;
-  const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ax = acc.getContext('2d');
+  const acc = document.createElement('canvas'); acc.width = VW; acc.height = H; const ax = acc.getContext('2d');
+  // depth layout: colour on the left (W x H), car silhouette at half size in the top right (W/2 x H/2)
+  const matte = (tt) => { if (!DEPTH) return; wpApply(tt, W / H); updateVisuals(0.0001, false); const c = wpMatteCanvas(W / 2, H / 2, false); ax.globalAlpha = 1; ax.drawImage(c, W, 0); };
+  if (DEPTH) { ax.fillStyle = '#000'; ax.fillRect(W, 0, W / 2, H); }
   wp.rec = true;
   if (def.plate) {
     const P = def.plate, v = wp.S.video, F = P.fps || 30, L = def.dur - (P.loopFade || 0), NF = Math.round(L * F), X = P.loopFade || 0;
@@ -3244,6 +3535,7 @@ async function wpRecord(onProg) {
           S2.bg.visible = true; renderer.setClearColor(cc, ca);
         }
         else { await renderAt(t); ax.globalAlpha = 1; ax.drawImage(cvEl, 0, 0); }
+        matte(t);
         const vf = new VideoFrame(acc, { timestamp: Math.round(f * 1e6 / F), duration: Math.round(1e6 / F) });
         enc2.encode(vf, { keyFrame: f % F === 0 }); vf.close();
         if (encErr) throw encErr;
@@ -3261,6 +3553,7 @@ async function wpRecord(onProg) {
         ax.globalAlpha = 1 / (s + 1); ax.drawImage(cvEl, 0, 0);
       }
       ax.globalAlpha = 1;
+      matte(f / fps);
       const vf = new VideoFrame(acc, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(vf, { keyFrame: f % fps === 0 }); vf.close();
       if (encErr) throw encErr;
@@ -3298,7 +3591,7 @@ async function wpMake() {
         window.AndroidBridge.saveWallChunk(i, n, btoa(bin));
         if (i % 4 === 3) await new Promise(r => setTimeout(r, 0));
       }
-      window.AndroidBridge.wallDone(wp.id, wpClockJSON());
+      window.AndroidBridge.wallDone(wp.id, wpClockJSON(), !!wp.recDepth);
       set('Hazır. Duvar kâğıdı olarak seç', 100);
       window.AndroidBridge.setWallpaper();
     } else {
