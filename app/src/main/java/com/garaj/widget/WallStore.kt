@@ -17,7 +17,8 @@ object WallStore {
     fun depth(ctx: Context) = sp(ctx).getBoolean("depth", false)
     fun setDepth(ctx: Context, d: Boolean) { sp(ctx).edit().putBoolean("depth", d).apply() }
 
-    fun clock(ctx: Context): Clock = try { Clock.from(JSONObject(sp(ctx).getString("clock", "{}") ?: "{}")) } catch (e: Exception) { Clock() }
+    /** Saat çizilmez: kilit ekranında telefonun kendi saati görünür. */
+    fun clock(ctx: Context): Clock = Clock(style = "none")
 
     fun setClock(ctx: Context, json: String) { sp(ctx).edit().putString("clock", json).putInt("ver", version(ctx) + 1).apply() }
     fun setMode(ctx: Context, mode: String, scene: String = scene(ctx)) {

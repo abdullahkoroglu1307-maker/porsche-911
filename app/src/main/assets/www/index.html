@@ -2544,7 +2544,8 @@ const WP_CLOCK_COLORS = [['#ffffff', 'Beyaz'], ['#d5001c', 'Guards Red'], ['#f2b
 const WP_CLOCK_POS = [['top', 'Üstte'], ['mid', 'Ortada'], ['bot', 'Altta']];
 const WP_CLOCK_SIZE = [['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']];
 const WP_CLOCK_WHERE = [['both', 'Her yerde'], ['home', 'Sadece ana ekran'], ['lock', 'Sadece kilit ekranı']];
-for (const [k, v] of Object.entries({ wpScene: 'sh-night', clockStyle: 'tall', clockColor: '#ffffff', clockPos: 'top', clockSize: 'm', clockDate: true, clockWhere: 'home' })) if (cfg[k] === undefined) cfg[k] = v;
+for (const [k, v] of Object.entries({ wpScene: 'sh-night', clockStyle: 'none', clockColor: '#ffffff', clockPos: 'top', clockSize: 'm', clockDate: true, clockWhere: 'home' })) if (cfg[k] === undefined) cfg[k] = v;
+cfg.clockStyle = 'none'; // the phone's own clock only
 
 const wp = { on: false, id: null, t: 0, G: null, S: null, keep: null, rec: false, wheels: null, lampH: 1, lampT: 1 };
 
@@ -3772,7 +3773,7 @@ function renderWallTab() {
     <section><h3>Canlı duvar kâğıtları</h3><p class="hint">Senin araban, seçtiğin renk ve jantlarla gerçek 3D sahnelerde. Birine dokun, canlı önizle. Beğendiğinde “Duvar kâğıdı yap” de: sahne kusursuz dönen bir videoya çevrilir ve kilit ekranında, ana ekranda oynar.</p>
     <div class="cards wpcards">${WP_ORDER.map(id => `<button class="card ${cfg.wpScene === id ? 'on' : ''}" data-wp="${id}"><b>${WP_SCENES[id].name}</b><span>${WP_SCENES[id].desc}</span></button>`).join('')}
     <button class="card" data-wp="turntable"><b>Dönen araba</b><span>Sade stüdyo, araba yavaşça döner. En az pil harcar.</span></button></div></section>
-    ${wpClockControls()}`;
+    <p class="hint">Saat eklenmez: kilit ekranında telefonun kendi saati görünür.</p>`;
 }
 function wpClockControls() {
   return `<section><h3>Saat</h3>
@@ -3811,13 +3812,12 @@ function wpBar() {
   $('#wpBar')?.remove();
   const b = document.createElement('div'); b.id = 'wpBar';
   b.innerHTML = `<button id="wpPrev" aria-label="Önceki sahne">${icon('chevL')}</button><div><b>${WP_SCENES[wp.id].name}</b><span>Canlı önizleme</span></div><button id="wpNext" aria-label="Sonraki sahne">${icon('chevR')}</button>
-    <button id="wpMake" class="go">Duvar kâğıdı yap</button><button id="wpClockBtn" aria-label="Saat">${icon('clock')}</button><button id="wpExit" aria-label="Çık">${icon('close')}</button>`;
+    <button id="wpMake" class="go">Duvar kâğıdı yap</button><button id="wpExit" aria-label="Çık">${icon('close')}</button>`;
   document.body.appendChild(b);
   const step = d => { const i = (WP_ORDER.indexOf(wp.id) + d + WP_ORDER.length) % WP_ORDER.length; cfg.wpScene = WP_ORDER[i]; save(); wpEnter(WP_ORDER[i]); };
   $('#wpPrev').onclick = () => step(-1); $('#wpNext').onclick = () => step(1);
   $('#wpExit').onclick = () => wpLeave();
   $('#wpMake').onclick = () => wpMake();
-  $('#wpClockBtn').onclick = () => { tab = 'wall'; renderPanel(); document.body.classList.add('panel-open'); $('#pbody').scrollTop = 99999; };
 }
 
 // ---------- recording: MP4 (H.264) with 3-sample motion blur, seamless loop
