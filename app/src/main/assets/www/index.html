@@ -171,8 +171,8 @@ html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
 #wpClock{position:fixed;left:0;right:0;z-index:3;text-align:center;color:var(--cc,#fff);pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.45);font-family:Roboto,'Google Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #wpClock.pos-top{top:calc(env(safe-area-inset-top) + 9vh)}#wpClock.pos-mid{top:34vh}#wpClock.pos-bot{top:auto;bottom:calc(env(safe-area-inset-bottom) + 120px)}
 #wpClock b{display:block;line-height:1;position:relative}
-#wpClock.sz-s b{font-size:13vw}#wpClock.sz-m b{font-size:19vw}#wpClock.sz-l b{font-size:25vw}
-#wpClock small{display:block;font:500 3.8vw Roboto,system-ui,sans-serif;letter-spacing:.03em;margin-bottom:.6vh;opacity:.92}
+#wpClock.sz-s b{font-size:min(13vw,10vh)}#wpClock.sz-m b{font-size:min(19vw,15vh)}#wpClock.sz-l b{font-size:min(25vw,21vh)}
+#wpClock small{display:block;font:500 min(3.8vw,2.8vh) Roboto,system-ui,sans-serif;letter-spacing:.03em;margin-bottom:.6vh;opacity:.92}
 #wpClock.st-thin b{font-weight:200;letter-spacing:-.02em}
 #wpClock.st-bold b{font-weight:800;letter-spacing:-.03em}
 #wpClock.st-race b{font-weight:800;font-style:italic;letter-spacing:-.04em;transform:scaleX(.86)}
@@ -181,6 +181,9 @@ html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
 #wpClock.st-mono b{font-family:'Roboto Mono',ui-monospace,monospace;font-weight:500}
 #wpClock.st-mono i{position:absolute;inset:0;opacity:.1;font-style:normal}
 .wpcards .card{min-height:74px}
+html[data-mode=wallpaper]:not([data-interact=on]) body{pointer-events:none;user-select:none;-webkit-user-select:none}
+html[data-mode=wallpaper]:not([data-interact=on]) #dock,html[data-mode=wallpaper]:not([data-interact=on]) #tach{display:none}
+html[data-mode=wallpaper] *{user-select:none;-webkit-user-select:none}
 #floatClose{position:fixed;right:18px;top:calc(env(safe-area-inset-top) + 18px);z-index:6;width:46px;height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.16);background:rgba(16,17,20,.7);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;color:#fff}
 html[data-mode=widget] .top,html[data-mode=widget] #panel,html[data-mode=wallpaper] .top,html[data-mode=wallpaper] #panel{display:none}
 html[data-mode=widget] body[data-origin=app] #exitWidget{display:flex}
@@ -1727,6 +1730,7 @@ async function loadCar() {
   exitInside();
   if (car) { scene.remove(car.root); car.dispose(); }
   car = next; scene.add(car.root); tagBloomLayers(car); wake(3); scheduleWidgetFrames();
+  if (MODE === 'wallpaper') setTimeout(livelyScene, 0);
   S.flashUntil = 0;
   buildRig();
   CS.dirty = true;
@@ -2018,7 +2022,7 @@ function frame(now) {
   const moved = !view.inside && !wp.on && controls.update();
   controls.autoRotate = ar;
   if (!firstFrame && !moved && !busy()) return; // nothing changes: no GPU work at all
-  const gap = QUALITY.phone && !pointerDown && !camTween ? 1000 / QUALITY.fps - 2 : 0;
+  const gap = (QUALITY.phone || MODE === 'wallpaper') && !pointerDown && !camTween ? 1000 / QUALITY.fps - 2 : 0;
   if (now - lastDraw < gap) return;
   const step = Math.min(0.1, lastDraw ? (now - lastDraw) / 1000 : dt); lastDraw = now;
   if (camTween) {
@@ -2464,30 +2468,48 @@ const LIVELY_MODELS = BUNDLED.map(b => b.id);
 const LIVELY_FINISH = ['auto', ...Object.keys(FINISH)];
 const LIVELY_ENVS = Object.keys(ENVS);
 const LIVELY_WHEELS = Object.keys(WHEEL_COLORS);
+// Lively (Windows): every setting from the Customise panel. The wallpaper ignores the mouse unless "interact" is on,
+// so clicking the desktop never presses a button or drags the car.
+const LIVELY_SCENES = ['studio', 'highway', 'tunnel', 'neon', 'sunset', 'drift', 'showroom'];
+const LIVELY_CLOCK_COLORS = ['#ffffff', '#d5001c', '#f2b632', '#ff6a13', '#7fd6ff', 'paint'];
+function livelyScene() {
+  if (MODE !== 'wallpaper' || !car) return;
+  const id = cfg.wpScene || 'studio';
+  if (id === 'studio') { if (wp.on) wpLeave(true); controls.enabled = document.documentElement.dataset.interact === 'on'; }
+  else if (!wp.on || wp.id !== id) wpEnter(id);
+  wpClockDom();
+}
 window.livelyPropertyListener = (name, val) => {
   const reloadCar = () => { clearTimeout(window._lv); window._lv = setTimeout(loadCar, 120); };
   switch (name) {
-    case 'model': { const v = LIVELY_MODELS[val]; if (v) { cfg.slot = v; reloadCar(); } break; }
-    case 'wheelColorReal': cfg.wheelColor = ['orig', ...LIVELY_WHEELS][val] || 'orig'; applyPaint(); break;
+    case 'model': { const v = LIVELY_MODELS[val]; if (v && v !== cfg.slot) { cfg.slot = v; reloadCar(); } break; }
     case 'paintMode': cfg.paintMode = (cfg.paintMode && typeof cfg.paintMode === 'object') ? cfg.paintMode : {}; if (cfg.slot) { cfg.paintMode[cfg.slot] = val ? 'orig' : 'solid'; applyCarPaint(); } break;
-    case 'color': cfg.color = COLORS[val]?.id || cfg.color; cfg.useCustom = false; applyPaint(); break;
+    case 'color': cfg.color = COLORS[val]?.id || cfg.color; applyPaint(); break;
     case 'useCustom': cfg.useCustom = !!val; applyPaint(); break;
     case 'custom': cfg.custom = val; if (cfg.useCustom) applyPaint(); break;
     case 'finish': cfg.finish = LIVELY_FINISH[val] || 'auto'; applyPaint(); break;
     case 'roof': cfg.roof = val ? 'black' : 'body'; applyPaint(); break;
-    case 'env': cfg.env = LIVELY_ENVS[val] || 'studio'; applyEnv(); break;
-    case 'wheelColor': cfg.wheelColor = LIVELY_WHEELS[val] || 'silver'; applyPaint(); break;
+    case 'wheelColor': cfg.wheelColor = LIVELY_WHEELS[val] || 'orig'; applyPaint(); break;
     case 'plate': cfg.plate = val; makePlateMat(); break;
-    case 'autorotate': cfg.autorotate = !!val; controls.autoRotate = !!val; break;
+    case 'scene': cfg.wpScene = LIVELY_SCENES[val] || 'studio'; livelyScene(); break;
+    case 'env': cfg.env = LIVELY_ENVS[val] || 'studio'; if (!wp.on) applyEnv(); break;
+    case 'exposure': cfg.exposure = +val / 100; renderer.toneMappingExposure = cfg.exposure; break;
+    case 'autorotate': cfg.autorotate = !!val; if (!wp.on) controls.autoRotate = !!val; break;
+    case 'lights': S.lights = !!val; break;
+    case 'hazards': S.hazards = !!val; break;
     case 'engine': if (!!val !== (S.engine === 'running' || S.engine === 'cranking')) actions.engine(); break;
-    case 'lights': S.lights = !!val; syncUI(); break;
-    case 'smoke': cfg.smoke = +val; break;
     case 'sound': cfg.sound = !!val; sound.vol(); break;
     case 'volume': cfg.volume = +val; sound.vol(); break;
-    case 'exposure': cfg.exposure = +val / 100; renderer.toneMappingExposure = cfg.exposure; break;
-    case 'dock': document.documentElement.dataset.dock = val ? 'on' : 'off'; break;
+    case 'clockStyle': cfg.clockStyle = WP_CLOCK_STYLES[val]?.[0] || 'thin'; wpClockDom(); break;
+    case 'clockColor': cfg.clockColor = LIVELY_CLOCK_COLORS[val] || '#ffffff'; wpClockDom(); break;
+    case 'clockPos': cfg.clockPos = WP_CLOCK_POS[val]?.[0] || 'top'; wpClockDom(); break;
+    case 'clockSize': cfg.clockSize = WP_CLOCK_SIZE[val]?.[0] || 'm'; wpClockDom(); break;
+    case 'clockDate': cfg.clockDate = !!val; wpClockDom(); break;
+    case 'interact': document.documentElement.dataset.interact = val ? 'on' : 'off'; controls.enabled = !!val && !wp.on; break;
+    case 'fps': QUALITY.fps = val ? 60 : 30; break;
     case 'configCode': if (val && val.length > 10) importCode(val); break;
   }
+  window.__wake?.(2);
 };
 
 // ------------------------------------------------------------ boot
@@ -2499,6 +2521,7 @@ function applyAll(reloadCar) {
 }
 // wallpaper: hide dock after inactivity
 if (MODE === 'wallpaper') {
+  document.documentElement.dataset.interact = 'off'; controls.enabled = false; QUALITY.fps = 30;
   let idle = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3500); };
   addEventListener('pointermove', wake); addEventListener('pointerdown', wake); wake();
 }
@@ -2918,26 +2941,26 @@ function wpEnter(id) {
   if (!car) return;
   if (wp.on) wpLeave(true);
   exitInside();
-  const S = { id };
+  const SC = { id };
   const def = WP_SCENES[id];
-  wp.keep = { env: scene.environment, envI: scene.environmentIntensity, fog: scene.fog, exp: renderer.toneMappingExposure, cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, hemi: hemi.intensity, key: key.intensity, rim: rim.intensity, carRot: car.root.rotation.y, auto: controls.autoRotate, sLights: window.garaj?.S?.lights };
-  wp.G = def.build(S); wp.S = S; wp.id = id; wp.t = 0; wp.on = true;
+  wp.keep = { env: scene.environment, envI: scene.environmentIntensity, fog: scene.fog, exp: renderer.toneMappingExposure, cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, hemi: hemi.intensity, key: key.intensity, rim: rim.intensity, carRot: car.root.rotation.y, auto: controls.autoRotate, sLights: S.lights };
+  wp.G = def.build(SC); wp.S = SC; wp.id = id; wp.t = 0; wp.on = true;
   scene.add(wp.G);
   backdrop.visible = false; floor.visible = false; CS.group.visible = true;
   // soft contact shadow under the car on every road; radial fade so its square edge never shows
   wp.keep.csAlpha = CS.mat.alphaMap;
   CS.mat.alphaMap = wpEnter.fade || (wpEnter.fade = wpCanvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 10, 64, 64, 62); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }));
   CS.mat.alphaMap.colorSpace = THREE.NoColorSpace; CS.mat.needsUpdate = true; CS.dirty = true;
-  scene.environment = S.env; scene.environmentIntensity = 1; scene.fog = S.fog;
-  renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure;
+  scene.environment = SC.env; scene.environmentIntensity = 1; scene.fog = SC.fog;
+  renderer.toneMappingExposure = (SC.exposure || 1) * cfg.exposure;
   camera.far = 1200; camera.near = 0.05;
   hemi.intensity = 0.08; key.intensity = id === 'sunset' ? 0.4 : id === 'drift' ? 0.9 : 0.15; rim.intensity = 0;
   controls.enabled = false; controls.autoRotate = false;
   wpWheelsOn(car, true);
-  window.garaj.S.lights = true;
+  S.lights = true;
   document.documentElement.classList.add('wp-on');
   document.body.classList.remove('panel-open');
-  wpBar(); wpClockDom(); wake(3);
+  if (MODE === 'app') wpBar(); wpClockDom(); wake(3);
 }
 function wpLeave(quiet) {
   if (!wp.on) return;
@@ -2951,11 +2974,11 @@ function wpLeave(quiet) {
   car.root.rotation.y = k.carRot || 0; car.root.position.set(0, 0, 0);
   wpWheelsOn(car, false);
   camera.position.copy(k.cam); controls.target.copy(k.tgt); camera.fov = k.fov; camera.far = 300; camera.near = 0.1; camera.clearViewOffset(); camera.updateProjectionMatrix();
-  controls.enabled = true; controls.autoRotate = k.auto;
-  window.garaj.S.lights = !!k.sLights;
+  controls.enabled = MODE !== 'wallpaper' || document.documentElement.dataset.interact === 'on'; controls.autoRotate = k.auto;
+  S.lights = !!k.sLights;
   wp.on = false; wp.G = null; wp.S = null;
   document.documentElement.classList.remove('wp-on');
-  $('#wpBar')?.remove(); $('#wpClock')?.remove();
+  $('#wpBar')?.remove(); if (MODE !== 'wallpaper') $('#wpClock')?.remove();
   resize(); wake(2);
   if (!quiet) { tab = 'wall'; renderPanel(); }
 }
@@ -2988,8 +3011,7 @@ function wpApply(t, aspect) {
   if (c.whip > 0) { const side = new THREE.Vector3(...c.l).sub(pos).cross(new THREE.Vector3(0, 1, 0)).normalize(); pos.addScaledVector(side, c.whip * 1.6); }
   camera.fov = c.fov; camera.position.copy(pos); camera.lookAt(...c.l);
   // portrait: put the car in the lower part, leave room for the clock
-  if (aspect < 0.8) { const W = 1000, H = Math.round(W / aspect); camera.setViewOffset(W, H, 0, -H * 0.09, W, H); }
-  else camera.clearViewOffset();
+  { const W = 1000, H = Math.round(W / aspect); camera.setViewOffset(W, H, 0, -H * (aspect < 0.8 ? 0.09 : 0.1), W, H); }
   camera.updateProjectionMatrix();
   renderer.toneMappingExposure = (S.exposure || 1) * cfg.exposure * (1 + c.flash * 2.6);
   S.lights = true;
@@ -3023,8 +3045,8 @@ const WP_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma
 const WP_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function wpClockDom() {
   let el = $('#wpClock');
-  if (!wp.on) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'wpClock'; document.body.appendChild(el); clearInterval(wpClockDom.timer); wpClockDom.timer = setInterval(() => wp.on && wpClockDom(), 5000); }
+  if (!wp.on && MODE !== 'wallpaper') { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'wpClock'; document.body.appendChild(el); clearInterval(wpClockDom.timer); wpClockDom.timer = setInterval(() => (wp.on || MODE === 'wallpaper') && wpClockDom(), 5000); }
   const d = new Date(), hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
   const date = `${d.getDate()} ${WP_MONTHS[d.getMonth()]} ${WP_DAYS[d.getDay()]}`;
   el.className = `st-${cfg.clockStyle} pos-${cfg.clockPos} sz-${cfg.clockSize}`;
