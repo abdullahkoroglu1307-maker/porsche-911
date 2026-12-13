@@ -18,11 +18,12 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <View
+        <ImageView
             android:layout_width="3dp"
             android:layout_height="22dp"
             android:layout_marginEnd="9dp"
-            android:background="@drawable/accent_bar" />
+            android:contentDescription="@null"
+            android:src="@drawable/accent_bar" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -83,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:autoStart="true"
-            android:flipInterval="210"
+            android:flipInterval="125"
             android:visibility="gone">
             <ImageView android:id="@+id/s0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
             <ImageView android:id="@+id/s1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
@@ -97,6 +98,18 @@
             <ImageView android:id="@+id/s9" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
             <ImageView android:id="@+id/s10" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
             <ImageView android:id="@+id/s11" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s12" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s13" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s14" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s15" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s16" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s17" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s18" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s19" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s20" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s21" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s22" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/s23" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/car" android:scaleType="fitCenter" />
         </ViewFlipper>
 
         <TextView

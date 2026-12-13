@@ -150,6 +150,15 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 body.loading-model #mload{display:block}
 #exitWidget{display:none;position:fixed;right:14px;top:14px;z-index:5;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--glass);align-items:center;justify-content:center}
 /* widget + wallpaper modes */
+html[data-mode=float],html[data-mode=float] body{background:transparent}
+html[data-mode=float] .top,html[data-mode=float] #panel,html[data-mode=float] #tach,html[data-mode=float] #b-inside,html[data-mode=float] #b-lock,html[data-mode=float] #b-cam,html[data-mode=float] #b-rev{display:none}
+html[data-mode=float] .db span{display:none}
+html[data-mode=float] .db{width:50px;height:50px}
+html[data-mode=float] #dock{bottom:calc(env(safe-area-inset-bottom) + 28px)}
+html[data-mode=float] #boot{background:transparent}
+html[data-mode=float] #boot>div{padding:22px 26px;border-radius:24px;background:rgba(14,15,18,.82);backdrop-filter:blur(14px)}
+html[data-mode=float] #boot h2{font-size:24px}
+#floatClose{position:fixed;right:18px;top:calc(env(safe-area-inset-top) + 18px);z-index:6;width:46px;height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.16);background:rgba(16,17,20,.7);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;color:#fff}
 html[data-mode=widget] .top,html[data-mode=widget] #panel,html[data-mode=wallpaper] .top,html[data-mode=wallpaper] #panel{display:none}
 html[data-mode=widget] body[data-origin=app] #exitWidget{display:flex}
 html[data-mode=widget] .db span,html[data-mode=wallpaper] .db span{display:none}
@@ -506,7 +515,9 @@ import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 {
 const THREE_URL = window.GARAJ_THREE_URL || 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const $ = s => document.querySelector(s);
-const MODE = window.GARAJ_MODE || (location.hash === '#widget' ? 'widget' : 'app');
+const MODE = window.GARAJ_MODE || (location.hash === '#widget' ? 'widget' : location.hash.startsWith('#float') ? 'float' : 'app');
+// float: the car pops out of the home-screen widget in real 3D, on a see-through layer
+const FLOAT = MODE === 'float' ? Object.fromEntries(new URLSearchParams(location.hash.slice(6))) : null;
 document.documentElement.dataset.mode = MODE;
 document.body.dataset.origin = MODE;
 const IS_ANDROID = !!window.AndroidBridge;
@@ -731,6 +742,7 @@ const CS = (() => {
       for (const o of hide) o.visible = true;
       this.dirty = false;
     },
+    group, mat,
   };
   return api;
 })();
@@ -1948,6 +1960,24 @@ addEventListener('pointermove', e => { if (e.buttons || pointerDown) wake(); }, 
 let lastTouch = performance.now();
 addEventListener('pointerdown', () => { lastTouch = performance.now(); }, { capture: true });
 function autoRotateAwake() { return MODE !== 'app' || !QUALITY.phone || performance.now() - lastTouch < 12000; }
+// Floating 3D (opened from the widget): see-through, the car slowly turns in real 3D, drag to spin, pinch to zoom
+function setupFloat() {
+  backdrop.visible = false; floor.visible = false; scene.fog = null; scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  controls.autoRotate = true; controls.autoRotateSpeed = 2.2; controls.enablePan = false;
+  // soft shadow only right under the car (the plane edge must not show over the home screen)
+  CS.mat.alphaMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 10, 64, 64, 62); g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  CS.mat.needsUpdate = true;
+  const a = +(FLOAT.a || 0), n = +(FLOAT.n || 12), az = Math.atan2(5.4, 6.0) + a / n * Math.PI * 2;
+  resize();
+  const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * Math.min(1, camera.aspect));
+  const d = Math.max(8.6, 2.5 / Math.tan(hf));
+  camera.position.set(Math.sin(az) * d * 0.97, d * 0.2, Math.cos(az) * d * 0.97); controls.target.set(0, 0.5, 0); controls.update();
+  S.lights = FLOAT.l === '1'; S.hazards = FLOAT.h === '1';
+  const close = document.createElement('button'); close.id = 'floatClose'; close.setAttribute('aria-label', 'Kapat'); close.innerHTML = icon('close');
+  close.onclick = () => { try { window.AndroidBridge?.close?.(); } catch (e) { } };
+  document.body.appendChild(close);
+}
 function busy() {
   const t = S.t;
   return pointerDown || camTween || (controls.autoRotate && autoRotateAwake()) ||
@@ -2294,7 +2324,7 @@ $('#exitWidget').onclick = () => { document.documentElement.dataset.mode = 'app'
 // ------------------------------------------------------------ Android widget export
 // Widget / lock-screen frames. The widget shows the car from WF.N angles in 4 lighting states
 // (o: parked, l: lights, h: hazards amber phase, lh: lights + hazards); the live wallpaper turns through WF.WN angles.
-const WF = { N: 12, WN: 24, states: ['o', 'l', 'h', 'lh'], W: 960, H: 600, OUT: 820 };
+const WF = { N: 24, WN: 0, states: ['o', 'l', 'h', 'lh'], W: 960, H: 600, OUT: 660 };
 let exporting = false, autoTimer = 0;
 function widgetSig() {
   const c = { ...cfg }; for (const k of ['autorotate', 'volume', 'wind', 'quality', 'cam', 'tab']) delete c[k];
@@ -2448,6 +2478,7 @@ renderPanel();
 resize();
 goCam(0, true);
 await refreshLibrary().catch(() => { });
+if (MODE === 'float') setupFloat();
 await loadCar();
 if (MODE !== 'app') document.body.classList.remove('panel-open');
 requestAnimationFrame(frame);

@@ -53,11 +53,11 @@ class CarWidgetProvider : AppWidgetProvider() {
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, MiniWidgetProvider::class.java))) MiniWidgetProvider.update(ctx, mgr, id)
         }
 
-        private val SPIN_IDS = intArrayOf(R.id.s0, R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5, R.id.s6, R.id.s7, R.id.s8, R.id.s9, R.id.s10, R.id.s11)
+        private val SPIN_IDS = intArrayOf(R.id.s0, R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5, R.id.s6, R.id.s7, R.id.s8, R.id.s9, R.id.s10, R.id.s11, R.id.s12, R.id.s13, R.id.s14, R.id.s15, R.id.s16, R.id.s17, R.id.s18, R.id.s19, R.id.s20, R.id.s21, R.id.s22, R.id.s23)
 
         /**
          * Arabayı yerleştirir. Görüntüler dosya adresiyle verilir (FrameProvider), bitmap gönderilmez.
-         * Dönme açıkken 12 açı ViewFlipper ile sırayla gösterilir: araba widget'ta kendi kendine döner.
+         * Dönme açıkken 24 açı ViewFlipper ile sırayla gösterilir: araba widget'ta kendi kendine döner.
          * Dörtlü açıkken amber kare ile normal kare dönüşümlü gösterilir.
          */
         fun fillCar(ctx: Context, rv: RemoteViews) {
@@ -120,7 +120,8 @@ class CarWidgetProvider : AppWidgetProvider() {
             rv.setInt(R.id.btnHazard, "setBackgroundResource", if (WidgetState.hazards(ctx)) R.drawable.btn_hz else R.drawable.btn_off)
             rv.setInt(R.id.btnZoom, "setBackgroundResource", if (WidgetState.zoom(ctx) > 0) R.drawable.btn_on else R.drawable.btn_off)
             val open = PendingIntent.getActivity(ctx, 9, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            rv.setOnClickPendingIntent(R.id.carArea, open)
+            val float3d = PendingIntent.getActivity(ctx, 10, FloatActivity.intent(ctx), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            rv.setOnClickPendingIntent(R.id.carArea, float3d)
             rv.setOnClickPendingIntent(R.id.title, open)
             mgr.updateAppWidget(id, rv)
         }

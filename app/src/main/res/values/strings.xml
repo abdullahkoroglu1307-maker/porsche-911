@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Garaj 911</string>
     <string name="widget_name">Garaj 911 kontrol</string>
-    <string name="widget_desc">Arabanı ana ekranda döndür, yakınlaştır, farları ve dörtlüleri yak.</string>
+    <string name="widget_desc">Arabanı ana ekranda döndür, yakınlaştır, farları ve dörtlüleri yak. Arabaya dokununca gerçek 3D açılır.</string>
     <string name="widget_empty">Araba hazırlanıyor. Uygulamayı bir kez aç.</string>
     <string name="widget_updated">Widget güncellendi (%1$d kare)</string>
     <string name="pick_model">3D model seç (.glb)</string>

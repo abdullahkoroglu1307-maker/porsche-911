@@ -9,8 +9,7 @@ import java.io.File
  * Hazır araba kareleri. Uygulama, seçilen model ve renkle kareleri filesDir/widget içine yazar;
  * henüz yazmadıysa APK içindeki varsayılan kareler (assets/widget_default) kullanılır,
  * böylece widget ilk eklendiği anda araba görünür.
- *   a00_o.webp … a11_lh.webp : widget (12 açı x 4 ışık durumu)
- *   w00.webp … w23.webp      : kilit ekranı canlı duvar kâğıdı (24 açı)
+ *   a00_o.webp … a23_lh.webp : widget ve kilit ekranı (24 açı x 4 ışık durumu)
  */
 object FrameStore {
     private const val PREFS = "garaj_frames"
@@ -19,8 +18,8 @@ object FrameStore {
     private fun sp(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun dir(ctx: Context) = File(ctx.filesDir, "widget").apply { mkdirs() }
 
-    fun count(ctx: Context) = sp(ctx).getInt("n", 12).coerceAtLeast(1)
-    fun wallCount(ctx: Context) = sp(ctx).getInt("wn", 24).coerceAtLeast(1)
+    fun count(ctx: Context) = sp(ctx).getInt("n", 24).coerceAtLeast(1)
+    fun wallCount(ctx: Context) = count(ctx)
     fun sig(ctx: Context): String = sp(ctx).getString("sig", "") ?: ""
     fun modelName(ctx: Context): String = sp(ctx).getString("name", "911 GT3 RS Weissach") ?: ""
 
@@ -77,5 +76,5 @@ object FrameStore {
     }
 
     fun widgetName(i: Int, state: String) = "a%02d_%s".format(i, state)
-    fun wallName(i: Int) = "w%02d".format(i)
+    fun wallName(i: Int) = widgetName(i, "l")
 }
