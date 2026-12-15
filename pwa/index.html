@@ -166,6 +166,17 @@ html[data-mode=float] #boot h2{font-size:24px}
 
 /* live wallpaper preview */
 html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
+#hots{position:fixed;inset:0;z-index:11;pointer-events:none}
+#hots button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;margin:-14px 0 0 -14px;padding:0 12px 0 0;height:28px;border:0;border-radius:14px;background:rgba(12,13,16,.62);backdrop-filter:blur(10px);color:#fff;font:600 12.5px Roboto,system-ui,sans-serif;white-space:nowrap}
+#hots i{width:28px;height:28px;border-radius:50%;display:block;position:relative;flex:0 0 28px}
+#hots i::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(213,0,28,.9)}
+#hots i::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:hotp 1.8s ease-out infinite}
+@keyframes hotp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#partCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:12;width:min(360px,calc(100vw - 24px));padding:14px 44px 14px 16px;border-radius:18px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);color:#eef0f3;font-family:Roboto,system-ui,sans-serif}
+#partCard div{display:flex;align-items:baseline;gap:8px}#partCard b{font-size:16px}#partCard span{font-size:12px;color:#ff5a66}
+#partCard p{margin:6px 0 0;font-size:13.5px;line-height:1.45;opacity:.82}
+#partCard button{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center}
+#partCard svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #tourBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:12;display:flex;gap:5px;align-items:center;padding:6px;border-radius:18px;background:rgba(12,13,16,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
 #tourBar::-webkit-scrollbar{display:none}
 #tourBar button{flex:0 0 auto;height:38px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:#d9dce1;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap}
@@ -2127,6 +2138,7 @@ document.addEventListener('visibilitychange', () => {
     const r = renderer.domElement.getBoundingClientRect();
     v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(v2, camera);
+    if (tour.on && tourPick(ray)) return;
     const hit = ray.intersectObjects(car.pickables, false)[0];
     if (!hit) return;
     const part = car.partOf(hit);
@@ -4231,6 +4243,37 @@ function tourBuildEngine() {
   const fly = add(cyl(0.13, 0.025, dark, 40), [0, 0, -0.5], 'Volan'); fly.rotation.x = Math.PI / 2; fly.position.set(0, 0, -0.33);
   const sump = add(box(0.22, 0.05, 0.5, dark), [0, -0.3, 0], 'Yağ karteri'); sump.position.set(0, -0.125, 0);
   const cap = add(cyl(0.022, 0.02, brass, 16), [0, 0.7, 0.2], 'Yağ kapağı'); cap.position.set(0.05, 0.245, 0.12);
+  // ---- fine detail: valvetrain, ignition, fuel, air, cooling, starting
+  const white = new THREE.MeshStandardMaterial({ color: '#e9e6df', metalness: 0.05, roughness: 0.35 });
+  const steel = new THREE.MeshStandardMaterial({ color: '#d4d7db', metalness: 1, roughness: 0.18 });
+  const blue = new THREE.MeshStandardMaterial({ color: '#2b5fa8', metalness: 0.5, roughness: 0.35 });
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) { const cam = add(cyl(0.014, 0.58, steel, 16), [sx * 0.72, sy * 0.3, 0], 'Eksantrik mili'); cam.rotation.x = Math.PI / 2; cam.position.set(sx * 0.335, sy * 0.06, 0);
+      for (let i = 0; i < 6; i++) { const lobe = add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.018, 6), steel), [sx * 0.72, sy * 0.3, 0], 'Eksantrik mili'); lobe.rotation.x = Math.PI / 2; lobe.position.set(sx * 0.335, sy * 0.06, -0.25 + i * 0.1); } }
+    for (let i = 0; i < 3; i++) {
+      const z = -0.2 + i * 0.2;
+      for (const [dy, dz] of [[0.04, -0.025], [0.04, 0.025], [-0.04, -0.025], [-0.04, 0.025]]) {
+        const st = add(cyl(0.004, 0.09, steel, 8), [sx * 0.95, dy * 2.5, 0], 'Supap'); st.rotation.z = Math.PI / 2; st.position.set(sx * 0.29, dy, z + dz);
+        const hd = add(cyl(0.013, 0.004, steel, 16), [sx * 0.95, dy * 2.5, 0], 'Supap'); hd.rotation.z = Math.PI / 2; hd.position.set(sx * 0.245, dy, z + dz);
+        const spr = add(new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0025, 6, 14), steel), [sx * 0.95, dy * 2.5, 0], 'Supap yayı'); spr.rotation.y = Math.PI / 2; spr.position.set(sx * 0.31, dy, z + dz);
+      }
+      const plug = add(cyl(0.008, 0.05, white, 12), [sx * 1.08, 0.04, 0], 'Buji'); plug.rotation.z = Math.PI / 2; plug.position.set(sx * 0.42, 0, z);
+      const plugT = add(cyl(0.006, 0.03, steel, 12), [sx * 1.08, 0.04, 0], 'Buji'); plugT.rotation.z = Math.PI / 2; plugT.position.set(sx * 0.385, 0, z);
+      const inj = add(cyl(0.008, 0.05, blue, 12), [sx * 0.5, 0.42, 0], 'Enjektör'); inj.position.set(sx * 0.27, 0.1, z);
+    }
+    const rail = add(cyl(0.011, 0.56, alu, 14), [sx * 0.45, 0.55, 0], 'Yakıt rayı'); rail.rotation.x = Math.PI / 2; rail.position.set(sx * 0.27, 0.135, 0);
+    const cat = add(cyl(0.05, 0.16, pipe, 22), [sx * 0.35, -0.62, -0.35], 'Katalitik konvertör'); cat.rotation.x = Math.PI / 2; cat.position.set(sx * 0.18, -0.3, -0.45);
+    const harness = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.42, 0.06, -0.28), new THREE.Vector3(sx * 0.43, 0.07, 0), new THREE.Vector3(sx * 0.42, 0.06, 0.28), new THREE.Vector3(sx * 0.1, 0.15, 0.3)]);
+    add(new THREE.Mesh(new THREE.TubeGeometry(harness, 40, 0.007, 8), black), [sx * 1.0, 0.2, 0], 'Kablo demeti');
+  }
+  const air = add(box(0.3, 0.1, 0.18, black), [0, 0.95, -0.7], 'Hava filtresi'); air.position.set(0, 0.29, -0.46);
+  const airHose = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.24, -0.37), new THREE.Vector3(0, 0.22, -0.34), new THREE.Vector3(0, 0.2, -0.36)]);
+  add(new THREE.Mesh(new THREE.TubeGeometry(airHose, 10, 0.035, 14), black), [0, 0.8, -0.6], 'Hava filtresi');
+  const cooler = add(box(0.16, 0.12, 0.03, alu), [-0.35, 0.35, 0.6], 'Yağ soğutucu'); cooler.position.set(-0.14, 0.13, 0.36);
+  for (let f = 0; f < 8; f++) { const fin = add(box(0.15, 0.004, 0.035, dark), [-0.35, 0.35, 0.6], 'Yağ soğutucu'); fin.position.set(-0.14, 0.08 + f * 0.014, 0.36); }
+  const starter = add(cyl(0.035, 0.13, dark, 20), [0.42, -0.3, -0.55], 'Marş motoru'); starter.rotation.x = Math.PI / 2; starter.position.set(0.15, -0.08, -0.3);
+  const wpump = add(cyl(0.04, 0.05, alu, 20), [-0.25, 0.08, 0.62], 'Su pompası'); wpump.rotation.x = Math.PI / 2; wpump.position.set(-0.08, 0.05, 0.36);
+  const chain = add(box(0.24, 0.24, 0.025, metal), [0, 0, 0.62], 'Zincir kapağı'); chain.position.set(0, 0, 0.31);
   // recompute homes after positioning
   for (const p of parts) p.userData.home = p.position.clone();
   const lt = new THREE.PointLight('#ffffff', 5, 3.5, 2); lt.position.set(0.4, 0.9, -0.6); G.add(lt);
@@ -4291,7 +4334,7 @@ function tourGo(stop) {
   if (!car) return;
   const c = tourCam(stop); if (!c) { toast('Bu modelin iç mekânı yok'); return; }
   if (view.inside) exitInside();
-  tour.stop = stop;
+  tour.stop = stop; tourSelect(null);
   // doors open for the door/cockpit stops, engine shows from "bay" on
   const sideDoor = car.eye ? Math.sign(car.eye.x || 1) : 1;
   for (const d of car.doors) d.target = (stop === 'door' && d.side === sideDoor) ? 1 : 0;
@@ -4339,6 +4382,109 @@ function tourStep(dt) {
     }
   }
   if (tour.stop === 'gauges') tourCluster(dt);
+  tourHotsUpdate();
+}
+
+const PART_INFO = {
+  'Karter': 'Motorun ana gövdesi. Krank milini taşır, iki silindir sırası iki yanına bağlanır.',
+  'Krank mili': 'Pistonların ileri geri hareketini dönme hareketine çevirir; volan ve kasnak buna bağlıdır.',
+  'Krank ağırlığı': 'Krank milinin dengesini sağlar, motorun titreşimsiz dönmesine yardım eder.',
+  'Silindir': 'Pistonun içinde gidip geldiği oda. Boxer motorda karşılıklı yatık durur.',
+  'Soğutma kanadı': 'Silindirin dışındaki kanatlar; ısıyı havaya vererek soğutmaya yardım eder.',
+  'Piston': 'Yanan yakıtın basıncını alır ve biyel üzerinden krank milini döndürür.',
+  'Biyel': 'Pistonu krank miline bağlayan kol.',
+  'Silindir kapağı': 'Silindirlerin üstünü kapatır; supaplar, bujiler ve eksantrik milleri burada çalışır.',
+  'Külbütör kapağı': 'Silindir kapağındaki supap düzeneğini örten dış kapak.',
+  'Ateşleme bobini': 'Bujiye gereken yüksek gerilimi üretir.',
+  'Egzoz manifoldu': 'Her silindirden çıkan egzoz gazını toplayıp egzoz hattına taşır.',
+  'Emme manifoldu': 'Gaz kelebeğinden gelen havayı altı silindire dağıtan toplayıcı.',
+  'Emme borusu': 'Havayı manifolddan her silindirin girişine taşıyan kanal.',
+  'Gaz kelebeği': 'Gaz pedalına göre açılıp kapanarak motora giren hava miktarını ayarlar.',
+  'Kasnak': 'Krank milinin ön ucundaki tekerlek; kayışla yardımcı parçaları döndürür.',
+  'Alternatör': 'Motor çalışırken elektrik üretir ve aküyü şarj eder.',
+  'Kayış': 'Kasnaktan alternatöre ve pompalara güç aktarır.',
+  'Yağ filtresi': 'Motor yağındaki kiri tutar.',
+  'Volan': 'Krank milinin arka ucundaki ağır disk; dönüşü dengeler ve debriyajla şanzımana bağlanır.',
+  'Yağ karteri': 'Motorun altında yağın toplandığı hazne.',
+  'Yağ kapağı': 'Motora yağ eklenen ağız.',
+  'Eksantrik mili': 'Üstündeki çıkıntılarla supapları doğru anda açar. Her silindir kapağında iki tane vardır.',
+  'Supap': 'Silindire havanın girmesini ve egzozun çıkmasını sağlayan kapakçık. Bu motorda 24 tane var.',
+  'Supap yayı': 'Eksantrik geçtikten sonra supabı yeniden kapatır.',
+  'Buji': 'Silindirdeki yakıt-hava karışımını kıvılcımla ateşler.',
+  'Enjektör': 'Yakıtı ince bir sis halinde silindire püskürtür.',
+  'Yakıt rayı': 'Yakıtı basınçla enjektörlere dağıtan boru.',
+  'Katalitik konvertör': 'Egzoz gazındaki zararlı maddeleri daha zararsız gazlara çevirir.',
+  'Kablo demeti': 'Bobinleri, enjektörleri ve sensörleri motor beynine bağlayan kablolar.',
+  'Hava filtresi': 'Motora giren havadaki tozu tutar.',
+  'Yağ soğutucu': 'Motor yağını soğutan küçük radyatör.',
+  'Marş motoru': 'Kontak çevrilince motoru ilk döndüren elektrik motoru.',
+  'Su pompası': 'Soğutma suyunu motor ve radyatör arasında dolaştırır.',
+  'Zincir kapağı': 'Krank milini eksantrik millerine bağlayan zinciri örter.',
+};
+let tourSel = null;
+function tourPick(ray) {
+  if (!tour.on) return false;
+  if (tour.eng?.visible && (tour.stop === 'engine' || tour.stop === 'parts')) {
+    const hit = ray.intersectObjects(tour.eng.userData.parts, false)[0];
+    tourSelect(hit ? hit.object.name : null);
+    return true;
+  }
+  return false;
+}
+function tourSelect(name) {
+  const parts = tour.eng?.userData.parts || [];
+  for (const p of parts) if (p.userData.orig) { p.material = p.userData.orig; delete p.userData.orig; }
+  $('#partCard')?.remove(); tourSel = name;
+  if (!name) { wake(1); return; }
+  const hl = new THREE.MeshStandardMaterial({ color: '#ff2a3a', emissive: '#ff1a2a', emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.35 });
+  let n = 0; for (const p of parts) if (p.name === name) { p.userData.orig = p.material; p.material = hl; n++; }
+  const count = { 'Silindir': 6, 'Piston': 6, 'Biyel': 6, 'Buji': 6, 'Enjektör': 6, 'Supap': 24, 'Supap yayı': 24, 'Eksantrik mili': 4, 'Egzoz manifoldu': 6, 'Emme borusu': 6, 'Ateşleme bobini': 6, 'Silindir kapağı': 2, 'Külbütör kapağı': 2, 'Yakıt rayı': 2, 'Katalitik konvertör': 2 }[name];
+  const c = document.createElement('div'); c.id = 'partCard';
+  c.innerHTML = `<div><b>${name}</b>${count ? `<span>${count} adet</span>` : ''}</div><p>${PART_INFO[name] || ''}</p><button aria-label="Kapat">${icon('close')}</button>`;
+  c.querySelector('button').onclick = () => tourSelect(null);
+  document.body.appendChild(c); wake(1);
+}
+// ---- tappable points on the car that lead to the next view
+function tourHots() {
+  if (!car) return [];
+  const A = stAnchors().A, B = stBox(), W = v => car.root.localToWorld(v);
+  const side = car.eye ? Math.sign(car.eye.x || 1) : 1, hasEye = !!car.eye && !car.meta?.noInterior;
+  const g = tour.eng, home = g ? car.root.localToWorld(new THREE.Vector3(g.position.x, g.userData.liftY ?? g.position.y, g.userData.liftZ ?? g.position.z)) : null;
+  const engNow = g ? g.getWorldPosition(new THREE.Vector3()) : null;
+  const eyeZ = car.eye ? car.eye.z : 0;
+  const H = {
+    ext: [['door', 'Kapıyı aç', () => W(new THREE.Vector3(side * B.W / 2 * 0.98, 0.82 * B.ky, eyeZ + 0.15))], hasEye && ['cabin', 'İçeri gir', () => tourEye([0, 0.14, 0.1])], ['bay', 'Motor', () => (tourEngine(), car.root.localToWorld(new THREE.Vector3(0, (A.wing?.y || 1.1) - 0.08, tour.eng.userData.liftZ ?? tour.eng.position.z)))]],
+    door: [hasEye && ['cabin', 'Koltuğa otur', () => tourEye([0, -0.32, 0])], hasEye && ['wheel', 'Direksiyon', () => tourEye([0, -0.2, 0.45])]],
+    cabin: [hasEye && ['wheel', 'Direksiyon', () => tourEye([0, -0.22, 0.45])], hasEye && ['gauges', 'Gösterge', () => tourEye([0, -0.1, 0.66])]],
+    wheel: [hasEye && ['gauges', 'Gösterge', () => tourEye([0, -0.1, 0.62])]],
+    gauges: [],
+    bay: [['engine', 'Motoru çıkar', () => engNow]],
+    engine: [['parts', 'Parçalara ayır', () => engNow.clone().add(new THREE.Vector3(0, 0.38, 0))]],
+    parts: [['engine', 'Birleştir', () => engNow.clone().add(new THREE.Vector3(0, 0.62, 0))]],
+  };
+  return (H[tour.stop] || []).filter(Boolean);
+}
+function tourHotsUpdate() {
+  let el = $('#hots');
+  if (!tour.on) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'hots'; document.body.appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) { tour.auto = 0; $('#tourPlay')?.classList.remove('on'); tourGo(b.dataset.to); } }); }
+  const hs = tour.tw ? [] : tourHots();
+  const key = hs.map(h => h[0] + h[1]).join('|') + tour.stop;
+  if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = hs.map(h => `<button data-to="${h[0]}"><i></i><span>${h[1]}</span></button>`).join(''); }
+  const r = renderer.domElement.getBoundingClientRect();
+  const placed = [];
+  hs.forEach((h, i) => {
+    const b = el.children[i]; if (!b) return;
+    const p = h[2](); if (!p) { b.style.display = 'none'; return; }
+    const v = p.clone().project(camera);
+    const vis = v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.92;
+    b.style.display = vis ? '' : 'none';
+    let x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height;
+    // keep labels from sitting on top of each other when the car is small on screen
+    for (let k = 0; k < 4; k++) { if (!placed.some(q => Math.abs(q[0] - x) < 120 && Math.abs(q[1] - y) < 34)) break; y += 36; }
+    placed.push([x, y]);
+    b.style.transform = `translate(${x}px, ${y}px)`;
+  });
 }
 // ---- live gauge card (own design): rpm arc, speed, oil and water temperature
 function tourCluster(dt) {
@@ -4385,6 +4531,7 @@ function tourClose() {
   if (tour.eng) { tour.eng.visible = false; tour.eng.position.set(tour.eng.position.x, tour.eng.userData.liftY ?? tour.eng.position.y, tour.eng.userData.liftZ ?? tour.eng.position.z); for (const p of tour.eng.userData.parts) p.position.copy(p.userData.home); tour.eng.rotation.y = 0; }
   for (const d of car?.doors || []) d.target = 0;
   if (tour.cabinLight) tour.cabinLight.intensity = 0;
+  tourSelect(null); $('#hots')?.remove();
   $('#tourBar')?.remove(); $('#cluster')?.remove(); document.body.classList.remove('touring');
   const k = tour.keep; if (k) { camera.position.copy(k.pos); controls.target.copy(k.tgt); camera.fov = k.fov; controls.autoRotate = k.auto; }
   controls.enabled = true; tour.noOrbit = false; controls.minDistance = 3.4; camera.near = 0.1; resize(); wake(1);
