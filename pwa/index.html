@@ -166,6 +166,33 @@ html[data-mode=float] #boot h2{font-size:24px}
 
 /* live wallpaper preview */
 html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
+#tourBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:12;display:flex;gap:5px;align-items:center;padding:6px;border-radius:18px;background:rgba(12,13,16,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#tourBar::-webkit-scrollbar{display:none}
+#tourBar button{flex:0 0 auto;height:38px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:#d9dce1;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap}
+#tourBar button.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#fff}
+#tourBar button:disabled{opacity:.35}
+#tourBar #tourPlay,#tourBar #tourClose{width:38px;padding:0;display:grid;place-items:center}
+#tourBar #tourPlay.on{background:#d5001c;color:#fff}
+#tourBar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tourBar #tourPlay svg{fill:currentColor;stroke:none}
+body.touring #dock,body.touring #topbar,body.touring #wfPill{opacity:0;pointer-events:none}
+#cluster{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translate(-50%,-12px);z-index:11;width:min(340px,calc(100vw - 24px));padding:16px;border-radius:22px;background:rgba(10,11,14,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);color:#eef0f3;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;font-family:Roboto,system-ui,sans-serif}
+#cluster.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#cluster .cg{position:relative;width:170px;height:170px;margin:0 auto}
+#cluster svg{width:100%;height:100%;transform:rotate(135deg)}
+#cluster circle{fill:none;stroke-width:6;stroke-linecap:round}
+#cluster .trk{stroke:rgba(255,255,255,.1);stroke-dasharray:212 283}
+#cluster .arc{stroke:#e0102a;stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset .12s linear}
+#cluster .cv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#cluster .cv b{font-size:34px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#cluster .cv span{font-size:11.5px;opacity:.55;letter-spacing:.08em;text-transform:uppercase}
+#cluster .cv i{font-style:normal;font-size:12px;margin-top:6px;opacity:.75}
+#cluster .cr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+#cluster .cr div{padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}
+#cluster .cr span{display:block;font-size:11px;opacity:.55;text-transform:uppercase;letter-spacing:.06em}
+#cluster .cr b{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}#cluster .cr em{font-style:normal}
+#cluster .ch{display:flex;gap:6px;margin-top:10px}
+#cluster .ch button{flex:1;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:600 13px Roboto,system-ui,sans-serif;touch-action:none}
 #phGal{position:fixed;inset:0;z-index:60;background:#07080a;display:flex;flex-direction:column;color:#eee}
 #phGal header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
 #phGal header b{display:block;font-size:17px}#phGal header span{font-size:12.5px;opacity:.6}
@@ -2037,7 +2064,7 @@ function setupFloat() {
 }
 function busy() {
   const t = S.t;
-  return wp.on || pointerDown || camTween || (controls.autoRotate && autoRotateAwake()) ||
+  return wp.on || pointerDown || camTween || tourBusy() || (controls.autoRotate && autoRotateAwake()) ||
     S.engine !== 'off' || S.hazards || t < S.flashUntil || t < S.welcomeUntil || t < S.brakeUntil ||
     smoke.count > 0 || car.doors.some(d => d.angle !== d.target) || (car.hood && car.hood.angle !== car.hood.target) ||
     performance.now() / 1000 < wakeUntil;
@@ -2049,12 +2076,13 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; S.t += dt;
   if (!car || wp.rec || wp.still) return;
   const ar = controls.autoRotate; if (ar && !autoRotateAwake()) controls.autoRotate = false;
-  const moved = !view.inside && !wp.on && controls.update();
+  const moved = !view.inside && !wp.on && !tour.noOrbit && controls.update();
   controls.autoRotate = ar;
   if (!firstFrame && !moved && !busy()) return; // nothing changes: no GPU work at all
   const gap = (QUALITY.phone || MODE === 'wallpaper') && !pointerDown && !camTween ? 1000 / QUALITY.fps - 2 : 0;
   if (now - lastDraw < gap) return;
   const step = Math.min(0.1, lastDraw ? (now - lastDraw) / 1000 : dt); lastDraw = now;
+  tourStep(step);
   if (camTween) {
     camTween.t = Math.min(1, camTween.t + step / 1.1);
     camera.position.lerpVectors(camTween.from, camTween.to, ease(camTween.t));
@@ -2129,9 +2157,11 @@ const ICON = {
   hood: '<path d="M3 15h18v3H3z"/><path d="M5 15l2-3h10l2 3"/><path d="M7 12l4-7h7"/>',
   seat: '<path d="M8 3h4l1.5 10H9z"/><path d="M9 13h8.5l1 4H9z"/><path d="M10 17v4M17 17v4"/>',
   rotate: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+  explore: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-const DOCK = [['engine', 'power', 'Motor'], ['rev', 'gas', 'Gaz'], ['lights', 'light', 'Far'], ['hazards', 'hazard', 'Dörtlü'], ['doorL', 'doorL', 'Sol kapı'], ['doorR', 'doorR', 'Sağ kapı'], ['hood', 'hood', 'Kaput'], ['inside', 'seat', 'İçeri'], ['lock', 'lock', 'Kilit'], ['cam', 'cam', 'Kamera']];
+const DOCK = [['engine', 'power', 'Motor'], ['rev', 'gas', 'Gaz'], ['lights', 'light', 'Far'], ['hazards', 'hazard', 'Dörtlü'], ['doorL', 'doorL', 'Sol kapı'], ['doorR', 'doorR', 'Sağ kapı'], ['hood', 'hood', 'Kaput'], ['inside', 'seat', 'İçeri'], ['tour', 'explore', 'Keşfet'], ['lock', 'lock', 'Kilit'], ['cam', 'cam', 'Kamera']];
 $('#dock').innerHTML = DOCK.map(([id, ic, lab]) => `<button id="b-${id}" class="db" title="${lab}">${icon(ic)}<span>${lab}</span></button>`).join('');
 $('#b-engine').onclick = () => actions.engine();
 $('#b-lights').onclick = () => actions.lights();
@@ -2142,6 +2172,7 @@ $('#b-lock').onclick = () => actions.lock();
 $('#b-cam').onclick = () => goCam(camIndex + 1);
 $('#b-hood').onclick = () => actions.hood();
 $('#b-inside').onclick = () => actions.inside();
+$('#b-tour').onclick = () => (tour.on ? tourClose() : tourOpen());
 {
   const b = $('#b-rev');
   const on = e => { e.preventDefault(); if (S.engine !== 'running') { toast('Önce motoru çalıştır'); return; } S.rev = true; b.classList.add('on'); };
@@ -4140,6 +4171,225 @@ document.addEventListener('click', e => {
   if (e.target.closest('#clockDate')) { cfg.clockDate = !cfg.clockDate; save(); wpSyncClock(); if (tab === 'wall') renderWallTab(); }
 }, true);
 
+// ============================================================ Keşfet: guided tour through the car
+// Own design: chip bar at the bottom, glass gauge card, x-ray body over a procedural flat-six that lifts out and comes apart.
+const TOUR_STOPS = [
+  ['ext', 'Dış'], ['door', 'Kapı'], ['cabin', 'Kokpit'], ['wheel', 'Direksiyon'], ['gauges', 'Gösterge'], ['bay', 'Motor bölmesi'], ['engine', 'Motor'], ['parts', 'Parçalar'],
+];
+const tour = { on: false, stop: null, tw: null, xray: 0, xrayT: 0, lift: 0, liftT: 0, expl: 0, explT: 0, eng: null, keep: null, auto: 0, oil: 40, water: 45 };
+function tourBusy() { return tour.on && (tour.tw || Math.abs(tour.xray - tour.xrayT) > 0.002 || Math.abs(tour.lift - tour.liftT) > 0.002 || Math.abs(tour.expl - tour.explT) > 0.002 || tour.auto || tour.stop === 'gauges'); }
+function tourEye(v) { return car.body.localToWorld(car.eye.clone()).add(new THREE.Vector3(...v).applyQuaternion(car.root.quaternion)); }
+// ---- procedural flat-six (boxer) engine, built from simple parts so it can come apart
+function tourBuildEngine() {
+  const G = new THREE.Group(), parts = [];
+  const metal = new THREE.MeshStandardMaterial({ color: '#a7acb2', metalness: 0.7, roughness: 0.3 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#4a4e55', metalness: 0.55, roughness: 0.42 });
+  const black = new THREE.MeshStandardMaterial({ color: '#111214', metalness: 0.3, roughness: 0.55 });
+  const alu = new THREE.MeshStandardMaterial({ color: '#c3c7cc', metalness: 0.95, roughness: 0.22 });
+  const red = new THREE.MeshStandardMaterial({ color: '#b0101c', metalness: 0.4, roughness: 0.35 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#b08a4a', metalness: 0.9, roughness: 0.3 });
+  const pipe = new THREE.MeshStandardMaterial({ color: '#9a8270', metalness: 0.9, roughness: 0.38 });
+  const add = (mesh, explode, name) => { mesh.userData.home = mesh.position.clone(); mesh.userData.ex = new THREE.Vector3(...explode); mesh.name = name; G.add(mesh); parts.push(mesh); return mesh; };
+  const box = (w, h, d, m) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22), m);
+  const cyl = (r, h, m, seg = 28) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m);
+  // crankcase (centre block)
+  const cc = add(box(0.26, 0.2, 0.62, metal), [0, 0, 0], 'Karter'); cc.position.set(0, 0, 0);
+  // crankshaft along z
+  const crank = add(cyl(0.028, 0.7, alu), [0, -0.38, 0], 'Krank mili'); crank.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 6; i++) { const w = add(box(0.09, 0.03, 0.035, alu), [0, -0.38, 0], 'Krank ağırlığı'); w.position.set(0, (i % 2 ? 1 : -1) * 0.02, -0.25 + i * 0.1); }
+  // cylinder banks: 3 cylinders each side, horizontal along x
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const z = -0.2 + i * 0.2;
+      const barrel = add(cyl(0.058, 0.16, dark, 24), [sx * 0.32, 0, 0], 'Silindir'); barrel.rotation.z = Math.PI / 2; barrel.position.set(sx * 0.21, 0, z);
+      for (let f = 0; f < 7; f++) { const fin = add(cyl(0.074, 0.006, dark, 24), [sx * 0.32, 0, 0], 'Soğutma kanadı'); fin.rotation.z = Math.PI / 2; fin.position.set(sx * (0.15 + f * 0.02), 0, z); }
+      const piston = add(cyl(0.05, 0.06, alu, 24), [sx * 0.62, 0.18, 0], 'Piston'); piston.rotation.z = Math.PI / 2; piston.position.set(sx * 0.2, 0, z);
+      const rod = add(box(0.13, 0.018, 0.018, alu), [sx * 0.5, 0.18, 0], 'Biyel'); rod.position.set(sx * 0.11, 0, z);
+    }
+    const head = add(box(0.09, 0.2, 0.6, metal), [sx * 0.55, 0, 0], 'Silindir kapağı'); head.position.set(sx * 0.335, 0, 0);
+    const cover = add(box(0.03, 0.17, 0.56, red), [sx * 0.8, 0, 0], 'Külbütör kapağı'); cover.position.set(sx * 0.395, 0, 0);
+    for (let i = 0; i < 3; i++) { const coil = add(cyl(0.016, 0.07, black, 12), [sx * 0.9, 0.12, 0], 'Ateşleme bobini'); coil.rotation.z = Math.PI / 2; coil.position.set(sx * 0.445, 0.03, -0.2 + i * 0.2); }
+    // exhaust headers: three pipes per side merging below
+    for (let i = 0; i < 3; i++) {
+      const z = -0.2 + i * 0.2;
+      const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.36, -0.08, z), new THREE.Vector3(sx * 0.4, -0.2, z), new THREE.Vector3(sx * 0.3, -0.27, z - 0.05), new THREE.Vector3(sx * 0.18, -0.3, -0.36)]);
+      add(new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 0.02, 12), pipe), [sx * 0.35, -0.45, 0], 'Egzoz manifoldu');
+    }
+  }
+  // intake plenum with six runners on top
+  const plen = add(box(0.16, 0.07, 0.56, black), [0, 0.6, 0], 'Emme manifoldu'); plen.position.set(0, 0.2, 0);
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const z = -0.2 + i * 0.2, c = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.06, 0.2, z), new THREE.Vector3(sx * 0.2, 0.18, z), new THREE.Vector3(sx * 0.3, 0.09, z)]);
+    add(new THREE.Mesh(new THREE.TubeGeometry(c, 20, 0.022, 12), black), [sx * 0.2, 0.48, 0], 'Emme borusu');
+  }
+  const thr = add(cyl(0.045, 0.08, alu, 24), [0, 0.6, -0.4], 'Gaz kelebeği'); thr.rotation.x = Math.PI / 2; thr.position.set(0, 0.2, -0.32);
+  // front of engine (towards the cabin is -z here): pulleys, belt, alternator, oil filter; rear: flywheel
+  const pul = add(cyl(0.07, 0.03, alu, 32), [0, 0, 0.42], 'Kasnak'); pul.rotation.x = Math.PI / 2; pul.position.set(0, 0, 0.33);
+  const alt = add(cyl(0.045, 0.08, alu, 24), [0.18, 0.15, 0.42], 'Alternatör'); alt.rotation.x = Math.PI / 2; alt.position.set(0.1, 0.12, 0.33);
+  const belt = add(new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.008, 8, 40), black), [0, 0.05, 0.5], 'Kayış'); belt.position.set(0.05, 0.06, 0.35);
+  const filt = add(cyl(0.035, 0.09, red, 20), [-0.2, -0.25, 0.3], 'Yağ filtresi'); filt.position.set(-0.1, -0.13, 0.24);
+  const fly = add(cyl(0.13, 0.025, dark, 40), [0, 0, -0.5], 'Volan'); fly.rotation.x = Math.PI / 2; fly.position.set(0, 0, -0.33);
+  const sump = add(box(0.22, 0.05, 0.5, dark), [0, -0.3, 0], 'Yağ karteri'); sump.position.set(0, -0.125, 0);
+  const cap = add(cyl(0.022, 0.02, brass, 16), [0, 0.7, 0.2], 'Yağ kapağı'); cap.position.set(0.05, 0.245, 0.12);
+  // recompute homes after positioning
+  for (const p of parts) p.userData.home = p.position.clone();
+  const lt = new THREE.PointLight('#ffffff', 5, 3.5, 2); lt.position.set(0.4, 0.9, -0.6); G.add(lt);
+  const lt2 = new THREE.PointLight('#dfe6ff', 3, 3.5, 2); lt2.position.set(-0.6, 0.5, 0.7); G.add(lt2);
+  G.userData.parts = parts;
+  return G;
+}
+function tourEngine() {
+  if (tour.eng && tour.eng.userData.root === car.root) return tour.eng;
+  if (tour.eng) tour.eng.parent?.remove(tour.eng);
+  const g = tourBuildEngine(); g.userData.root = car.root;
+  // sit it over the rear axle, inside the car (911: engine behind the rear wheels)
+  const A = stAnchors().A, B = stBox();
+  const rz = (A.wheelRL.z + A.wheelRR.z) / 2;
+  g.position.set(0, Math.max(0.36, (A.wheelRL.y + A.wheelRR.y) / 2 + 0.06), rz - 0.42 * B.kz);
+  g.scale.setScalar(Math.min(1.1, Math.max(0.8, B.kx)));
+  g.visible = false; car.root.add(g);
+  return (tour.eng = g);
+}
+// ---- x-ray: body turns into a faint glass shell so the engine shows
+let xrayMats = null;
+function tourXray(k) {
+  if (!xrayMats) {
+    xrayMats = [];
+    car.root.traverse(o => {
+      if (!o.isMesh || tour.eng && tour.eng.getObjectById(o.id)) return;
+      for (const m of [].concat(o.material)) if (!xrayMats.some(x => x.m === m)) xrayMats.push({ m, op: m.opacity, tr: m.transparent, dw: m.depthWrite });
+    });
+  }
+  for (const x of xrayMats) {
+    if (k <= 0.001) { x.m.opacity = x.op; x.m.transparent = x.tr; x.m.depthWrite = x.dw; }
+    else { x.m.transparent = true; x.m.opacity = x.op * (1 - 0.93 * k); x.m.depthWrite = k < 0.5 ? x.dw : false; }
+    x.m.needsUpdate = true;
+  }
+  if (k <= 0.001) xrayMats = null;
+}
+function tourCam(stop) {
+  const A = stAnchors().A, B = stBox(), W = v => car.root.localToWorld(v.clone());
+  const hasEye = !!car.eye && !car.meta?.noInterior;
+  const ecz = (A.wheelRL.z + A.wheelRR.z) / 2 - 0.42 * B.kz;
+  switch (stop) {
+    case 'ext': return { p: new THREE.Vector3(4.6, 1.5, 5.2), l: new THREE.Vector3(0, 0.55, 0), fov: 32, fit: true };
+    case 'door': { const s = car.eye ? Math.sign(car.eye.x || 1) : 1; return { p: W(new THREE.Vector3(s * 2.2, 1.25, 1.4)), l: W(new THREE.Vector3(s * 0.2, 0.7, -0.2)), fov: 40 }; }
+    case 'cabin': return hasEye ? { p: tourEye([-(Math.sign(car.eye.x || 1)) * 0.7, 0.02, 0.04]), l: tourEye([0.0, -0.2, 0.8]), fov: 66, inside: true } : null;
+    case 'wheel': return hasEye ? { p: tourEye([0, -0.02, 0.12]), l: tourEye([0, -0.2, 0.62]), fov: 48, inside: true } : null;
+    case 'gauges': return hasEye ? { p: tourEye([0, 0.0, 0.18]), l: tourEye([0, -0.1, 0.75]), fov: 36, inside: true } : null;
+    case 'bay': case 'engine': case 'parts': {
+      const g = tourEngine(), home = car.root.localToWorld(new THREE.Vector3(g.position.x, g.userData.liftY ?? g.position.y, g.userData.liftZ ?? g.position.z));
+      const up = home.clone().add(new THREE.Vector3(0, 0.95, -0.75).applyQuaternion(car.root.quaternion));
+      const q = car.root.quaternion, o = (x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(q);
+      if (stop === 'bay') { const h2 = home.clone().add(o(0, 0.17, -0.13)); return { p: h2.clone().add(o(1.0, 1.25, -1.7)), l: h2, fov: 36, span: 1.7 }; }
+      if (stop === 'engine') return { p: up.clone().add(o(1.5, 0.8, -1.9)), l: up, fov: 36, span: 1.25 };
+      return { p: up.clone().add(o(2.0, 1.0, -2.4)), l: up, fov: 40, span: 2.0 };
+    }
+  }
+}
+function tourGo(stop) {
+  if (!car) return;
+  const c = tourCam(stop); if (!c) { toast('Bu modelin iç mekânı yok'); return; }
+  if (view.inside) exitInside();
+  tour.stop = stop;
+  // doors open for the door/cockpit stops, engine shows from "bay" on
+  const sideDoor = car.eye ? Math.sign(car.eye.x || 1) : 1;
+  for (const d of car.doors) d.target = (stop === 'door' && d.side === sideDoor) ? 1 : 0;
+  const eng = ['bay', 'engine', 'parts'].includes(stop);
+  if (eng) { tourEngine().visible = true; }
+  tour.xrayT = eng ? 1 : 0; tour.liftT = (stop === 'engine' || stop === 'parts') ? 1 : stop === 'bay' ? 0.18 : 0; tour.explT = stop === 'parts' ? 1 : 0;
+  let to = c.p;
+  if (c.span) { const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(c.fov) / 2) * camera.aspect), need = c.span / 2 / Math.tan(hf), off = to.clone().sub(c.l); if (off.length() < need) to = c.l.clone().add(off.setLength(need)); }
+  if (c.fit && camera.aspect < 1) { const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(c.fov) / 2) * camera.aspect), need = 2.45 / Math.tan(hf), off = to.clone().sub(c.l); if (off.length() < need) to = c.l.clone().add(off.setLength(need)); }
+  tour.noOrbit = true; controls.minDistance = 0.5;
+  tour.tw = { fp: camera.position.clone(), ft: controls.target.clone(), ff: camera.fov, tp: to, tt: c.l, tf: c.fov, t: 0, inside: !!c.inside };
+  controls.enabled = false; controls.autoRotate = false;
+  camera.near = c.inside ? 0.02 : 0.05; camera.updateProjectionMatrix();
+  $('#cluster')?.classList.toggle('show', stop === 'gauges');
+  if (!tour.cabinLight) { tour.cabinLight = new THREE.PointLight('#fff4e8', 0, 2.2, 2); scene.add(tour.cabinLight); }
+  if (c.inside) { tour.cabinLight.position.copy(tourEye([0, 0.12, 0.25])); tour.cabinLight.intensity = 1.6; } else tour.cabinLight.intensity = 0;
+  document.querySelectorAll('#tourBar [data-stop]').forEach(b => b.classList.toggle('on', b.dataset.stop === stop));
+  wake(2);
+}
+function tourStep(dt) {
+  if (!tour.on || !car) return;
+  if (tour.tw) {
+    const w = tour.tw; w.t = Math.min(1, w.t + dt / 1.6); const e = ease(w.t);
+    camera.position.lerpVectors(w.fp, w.tp, e); controls.target.lerpVectors(w.ft, w.tt, e);
+    camera.fov = w.ff + (w.tf - w.ff) * e; camera.updateProjectionMatrix(); camera.lookAt(controls.target);
+    if (w.t >= 1) { tour.tw = null; controls.enabled = !w.inside; tour.noOrbit = w.inside; }
+  }
+  const app = (v, t, sp) => v + (t - v) * Math.min(1, dt * sp);
+  tour.xray = app(tour.xray, tour.xrayT, 2.6); tourXray(tour.xray);
+  tour.lift = app(tour.lift, tour.liftT, 1.6); tour.expl = app(tour.expl, tour.explT, 1.4);
+  const g = tour.eng;
+  if (g) {
+    g.visible = tour.xray > 0.02 || tour.lift > 0.02;
+    g.userData.liftY = g.userData.liftY ?? g.position.y; g.userData.liftZ = g.userData.liftZ ?? g.position.z;
+    // lift up and slide out behind the car
+    g.position.y = g.userData.liftY + tour.lift * 0.95; g.position.z = g.userData.liftZ - tour.lift * 0.75;
+    g.rotation.y = tour.expl * 0.5 + (tour.lift > 0.98 && tour.stop !== 'parts' ? (performance.now() / 1000) * 0.25 : 0);
+    for (const p of g.userData.parts) p.position.copy(p.userData.home).addScaledVector(p.userData.ex, tour.expl);
+  }
+  if (tour.auto && !tour.tw) {
+    tour.autoT = (tour.autoT || 0) + dt;
+    if (tour.autoT > 3.2) {
+      tour.autoT = 0; const ids = TOUR_STOPS.map(s => s[0]).filter(id => tourCam(id));
+      const i = ids.indexOf(tour.stop); if (i >= ids.length - 1) { tour.auto = 0; $('#tourPlay')?.classList.remove('on'); tourGo('ext'); } else tourGo(ids[i + 1]);
+    }
+  }
+  if (tour.stop === 'gauges') tourCluster(dt);
+}
+// ---- live gauge card (own design): rpm arc, speed, oil and water temperature
+function tourCluster(dt) {
+  const el = $('#cluster'); if (!el) return;
+  const run = S.engine === 'running' || S.engine === 'cranking';
+  tour.oil += ((run ? 92 + S.rpm / 900 : 40) - tour.oil) * Math.min(1, dt * 0.25);
+  tour.water += ((run ? 88 + S.rpm / 1400 : 45) - tour.water) * Math.min(1, dt * 0.3);
+  const rpm = Math.round(S.rpm || 0), k = Math.min(1, rpm / 9000);
+  const arc = el.querySelector('.arc'); if (arc) arc.style.strokeDashoffset = String(283 * (1 - k * 0.75));
+  el.querySelector('[data-v=rpm]').textContent = rpm.toLocaleString('tr-TR');
+  el.querySelector('[data-v=oil]').textContent = Math.round(tour.oil);
+  el.querySelector('[data-v=water]').textContent = Math.round(tour.water);
+  el.querySelector('[data-v=state]').textContent = run ? (S.rev ? 'Gaz' : 'Rölanti') : 'Motor kapalı';
+}
+function tourOpen() {
+  if (!car || tour.on) return;
+  if (wp.on) wpLeave();
+  exitInside();
+  tour.on = true; tour.keep = { pos: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, auto: controls.autoRotate };
+  const bar = document.createElement('div'); bar.id = 'tourBar';
+  bar.innerHTML = `<button id="tourPlay" aria-label="Otomatik tur">${icon('play')}</button>` + TOUR_STOPS.map(([id, n]) => `<button data-stop="${id}"${tourCam(id) ? '' : ' disabled'}>${n}</button>`).join('') + `<button id="tourClose" aria-label="Kapat">${icon('close')}</button>`;
+  document.body.appendChild(bar);
+  const cl = document.createElement('div'); cl.id = 'cluster';
+  cl.innerHTML = `<div class="cg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" class="trk"/><circle cx="50" cy="50" r="45" class="arc"/></svg><div class="cv"><b data-v="rpm">0</b><span>d/dk</span><i data-v="state">Motor kapalı</i></div></div>
+    <div class="cr"><div><span>Yağ</span><b><em data-v="oil">40</em> °C</b></div><div><span>Su</span><b><em data-v="water">45</em> °C</b></div><div><span>Hız</span><b>0 km/s</b></div></div>
+    <div class="ch"><button data-a="engine">Motoru çalıştır</button><button data-a="rev">Gaz ver</button></div>`;
+  document.body.appendChild(cl);
+  cl.querySelector('[data-a=engine]').onclick = () => actions.engine();
+  const rv = cl.querySelector('[data-a=rev]');
+  rv.onpointerdown = () => { if (S.engine === 'running') { S.rev = true; wake(2); } }; rv.onpointerup = rv.onpointerleave = () => { S.rev = false; };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'tourClose') return tourClose();
+    if (b.id === 'tourPlay') { tour.auto = tour.auto ? 0 : 1; tour.autoT = 0; b.classList.toggle('on', !!tour.auto); if (tour.auto && !tour.tw) tourGo(tour.stop || 'ext'); return; }
+    if (b.dataset.stop) { tour.auto = 0; $('#tourPlay')?.classList.remove('on'); tourGo(b.dataset.stop); }
+  });
+  document.body.classList.add('touring');
+  tourGo('ext');
+}
+function tourClose() {
+  if (!tour.on) return;
+  tour.on = false; tour.auto = 0; tour.tw = null; tour.stop = null;
+  tour.xray = tour.xrayT = 0; tourXray(0); tour.lift = tour.liftT = tour.expl = tour.explT = 0;
+  if (tour.eng) { tour.eng.visible = false; tour.eng.position.set(tour.eng.position.x, tour.eng.userData.liftY ?? tour.eng.position.y, tour.eng.userData.liftZ ?? tour.eng.position.z); for (const p of tour.eng.userData.parts) p.position.copy(p.userData.home); tour.eng.rotation.y = 0; }
+  for (const d of car?.doors || []) d.target = 0;
+  if (tour.cabinLight) tour.cabinLight.intensity = 0;
+  $('#tourBar')?.remove(); $('#cluster')?.remove(); document.body.classList.remove('touring');
+  const k = tour.keep; if (k) { camera.position.copy(k.pos); controls.target.copy(k.tgt); camera.fov = k.fov; controls.autoRotate = k.auto; }
+  controls.enabled = true; tour.noOrbit = false; controls.minDistance = 3.4; camera.near = 0.1; resize(); wake(1);
+}
+
 applyEnv();
 renderPanel();
 resize();
@@ -4149,7 +4399,7 @@ if (MODE === 'float') setupFloat();
 await loadCar();
 if (MODE !== 'app') document.body.classList.remove('panel-open');
 requestAnimationFrame(frame);
-window.garaj = { wp, wpRecord, WP_SCENES, widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
+window.garaj = { wp, wpRecord, WP_SCENES, tour, tourGo, tourCam, widgetSig: () => widgetSig(), dbg: () => ({ phone: QUALITY.phone, awake: autoRotateAwake(), t: S.t, fl: S.flashUntil, wel: S.welcomeUntil, br: S.brakeUntil, smoke: smoke.count, doors: car.doors.map(d => [d.angle, d.target]), hood: car.hood && [car.hood.angle, car.hood.target], wake: wakeUntil - performance.now() / 1000, tween: !!camTween, pd: pointerDown, eng: S.engine, hz: S.hazards }), wake, cfg, S, actions, scene, camera, renderer, exportWidgetFrames, get car() { return car; }, THREE, get bloom() { return bloom; }, M, controls, loadModel: (id) => { cfg.slot = id; return loadCar(); }, get err() { return lastLoadError; } };
 }
 
 </script>
