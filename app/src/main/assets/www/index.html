@@ -177,7 +177,43 @@ html.wp-on .top,html.wp-on #dock,html.wp-on #tach{display:none}
 #tourBar button{flex:0 0 auto;height:38px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:#d9dce1;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap}
 #tourBar button.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#fff}
 #tourBar button:disabled{opacity:.35}
-#tourBar #tourPlay,#tourBar #tourClose{width:38px;padding:0;display:grid;place-items:center}
+#tourBar #tourBack,#tourBar #tourClose{width:38px;padding:0;display:grid;place-items:center}
+#tourBar #tourTitle{padding:0 10px;color:#fff;font:600 13.5px Roboto,system-ui,sans-serif;white-space:nowrap}
+#tourBar #tourPlay.on{background:#d5001c;color:#fff}
+#tourBar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tourBar #tourPlay svg{fill:currentColor;stroke:none}
+body.touring #dock,body.touring #topbar,body.touring #wfPill{opacity:0;pointer-events:none}
+#cluster{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-12px);z-index:11;width:min(560px,calc(100vw - 16px));padding:12px;border-radius:24px;background:linear-gradient(#0d0e11,#050608);border:1px solid rgba(255,255,255,.09);box-shadow:0 20px 60px rgba(0,0,0,.6);color:#eef0f3;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;font-family:Roboto,system-ui,sans-serif}
+#cluster.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#cluster .dials{display:block;width:100%;height:clamp(130px,34vw,200px)}
+#cluster .scr{margin-top:8px;border-radius:14px;background:#0b0d10;border:1px solid rgba(255,255,255,.07);overflow:hidden}
+#cluster nav{display:flex;border-bottom:1px solid rgba(255,255,255,.07)}
+#cluster nav button{flex:1;height:36px;border:0;background:transparent;color:#9aa0a8;font:600 12.5px Roboto,system-ui,sans-serif;letter-spacing:.04em}
+#cluster nav button.on{color:#fff;box-shadow:inset 0 -2px 0 #e0102a}
+#cluster .pane{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.05)}
+#cluster .pane div{background:#0b0d10;padding:8px 10px}
+#cluster .pane span{display:block;font-size:10.5px;color:#8b9099;text-transform:uppercase;letter-spacing:.06em}
+#cluster .pane b{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+#cluster .ch{display:flex;gap:6px;margin-top:8px}
+#cluster .ch button{flex:1;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:600 13px Roboto,system-ui,sans-serif;touch-action:none}
+#hots{position:fixed;inset:0;z-index:11;pointer-events:none}
+#hots button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;margin:-14px 0 0 -14px;padding:0 12px 0 0;height:28px;border:0;border-radius:14px;background:rgba(12,13,16,.62);backdrop-filter:blur(10px);color:#fff;font:600 12.5px Roboto,system-ui,sans-serif;white-space:nowrap}
+#hots i{width:28px;height:28px;border-radius:50%;display:block;position:relative;flex:0 0 28px}
+#hots i::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(213,0,28,.9)}
+#hots i::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:hotp 1.8s ease-out infinite}
+@keyframes hotp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#partCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:12;width:min(360px,calc(100vw - 24px));padding:14px 44px 14px 16px;border-radius:18px;background:rgba(10,11,14,.82);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);color:#eef0f3;font-family:Roboto,system-ui,sans-serif}
+#partCard div{display:flex;align-items:baseline;gap:8px}#partCard b{font-size:16px}#partCard span{font-size:12px;color:#ff5a66}
+#partCard p{margin:6px 0 0;font-size:13.5px;line-height:1.45;opacity:.82}
+#partCard button{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center}
+#partCard svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#tourBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:12;display:flex;gap:5px;align-items:center;padding:6px;border-radius:18px;background:rgba(12,13,16,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#tourBar::-webkit-scrollbar{display:none}
+#tourBar button{flex:0 0 auto;height:38px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:#d9dce1;font:600 13px Roboto,system-ui,sans-serif;white-space:nowrap}
+#tourBar button.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#fff}
+#tourBar button:disabled{opacity:.35}
+#tourBar #tourBack,#tourBar #tourClose{width:38px;padding:0;display:grid;place-items:center}
+#tourBar #tourTitle{padding:0 10px;color:#fff;font:600 13.5px Roboto,system-ui,sans-serif;white-space:nowrap}
 #tourBar #tourPlay.on{background:#d5001c;color:#fff}
 #tourBar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tourBar #tourPlay svg{fill:currentColor;stroke:none}
@@ -2106,6 +2142,7 @@ function frame(now) {
   if (CS.dirty) CS.update();
   renderFrame();
   if (wp.on) wpDepthMask();
+  if (!tour.on) tourHotsUpdate();
   if (firstFrame) { firstFrame = false; $('#boot').classList.add('gone'); }
 }
 document.addEventListener('visibilitychange', () => {
@@ -2168,7 +2205,7 @@ const ICON = {
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-const DOCK = [['engine', 'power', 'Motor'], ['rev', 'gas', 'Gaz'], ['lights', 'light', 'Far'], ['hazards', 'hazard', 'Dörtlü'], ['doorL', 'doorL', 'Sol kapı'], ['doorR', 'doorR', 'Sağ kapı'], ['hood', 'hood', 'Kaput'], ['inside', 'seat', 'İçeri'], ['tour', 'explore', 'Keşfet'], ['lock', 'lock', 'Kilit'], ['cam', 'cam', 'Kamera']];
+const DOCK = [['engine', 'power', 'Motor'], ['rev', 'gas', 'Gaz'], ['lights', 'light', 'Far'], ['hazards', 'hazard', 'Dörtlü'], ['doorL', 'doorL', 'Sol kapı'], ['doorR', 'doorR', 'Sağ kapı'], ['hood', 'hood', 'Kaput'], ['inside', 'seat', 'İçeri'], ['lock', 'lock', 'Kilit'], ['cam', 'cam', 'Kamera']];
 $('#dock').innerHTML = DOCK.map(([id, ic, lab]) => `<button id="b-${id}" class="db" title="${lab}">${icon(ic)}<span>${lab}</span></button>`).join('');
 $('#b-engine').onclick = () => actions.engine();
 $('#b-lights').onclick = () => actions.lights();
@@ -2179,7 +2216,6 @@ $('#b-lock').onclick = () => actions.lock();
 $('#b-cam').onclick = () => goCam(camIndex + 1);
 $('#b-hood').onclick = () => actions.hood();
 $('#b-inside').onclick = () => actions.inside();
-$('#b-tour').onclick = () => (tour.on ? tourClose() : tourOpen());
 {
   const b = $('#b-rev');
   const on = e => { e.preventDefault(); if (S.engine !== 'running') { toast('Önce motoru çalıştır'); return; } S.rev = true; b.classList.add('on'); };
@@ -4269,6 +4305,24 @@ function tourBuildEngine() {
   const starter = add(cyl(0.035, 0.13, dark, 20), [0.42, -0.3, -0.55], 'Marş motoru'); starter.rotation.x = Math.PI / 2; starter.position.set(0.15, -0.08, -0.3);
   const wpump = add(cyl(0.04, 0.05, alu, 20), [-0.25, 0.08, 0.62], 'Su pompası'); wpump.rotation.x = Math.PI / 2; wpump.position.set(-0.08, 0.05, 0.36);
   const chain = add(box(0.24, 0.24, 0.025, metal), [0, 0, 0.62], 'Zincir kapağı'); chain.position.set(0, 0, 0.31);
+  // ---- finishing details: lettering on the red covers (our own mark), bolts, finned intake, plug leads, plate
+  const label = (txt, sub, w, h) => {
+    const t = wpCanvasTex(512, 128, (c, W, H) => { c.fillStyle = '#9e0d18'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 1400; i++) c.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+      c.fillStyle = '#e9e9ea'; c.font = '700 54px Roboto, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H * 0.42);
+      c.fillStyle = 'rgba(233,233,234,.75)'; c.font = '500 26px Roboto, Arial, sans-serif'; c.fillText(sub, W / 2, H * 0.8); });
+    t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, metalness: 0.3, roughness: 0.5 }));
+  };
+  for (const sx of [-1, 1]) {
+    const lb = add(label('GARAJ 911', 'BOXER 6', 0.4, 0.1), [sx * 0.8, 0, 0], 'Külbütör kapağı'); lb.rotation.y = sx * Math.PI / 2; lb.position.set(sx * 0.4115, 0.02, 0);
+    for (let i = 0; i < 8; i++) { const bt = add(cyl(0.008, 0.01, steel, 6), [sx * 0.8, 0, 0], 'Külbütör kapağı'); bt.rotation.z = Math.PI / 2; bt.position.set(sx * 0.412, (i % 2 ? 1 : -1) * 0.07, -0.25 + Math.floor(i / 2) * 0.165); }
+    for (let i = 0; i < 3; i++) { const lead = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.46, 0.05, -0.2 + i * 0.2), new THREE.Vector3(sx * 0.48, 0.1, -0.2 + i * 0.2 + 0.03), new THREE.Vector3(sx * 0.44, 0.14, 0.05)]);
+      add(new THREE.Mesh(new THREE.TubeGeometry(lead, 16, 0.006, 8), red), [sx * 0.95, 0.15, 0], 'Buji kablosu'); }
+  }
+  for (let i = 0; i < 9; i++) { const fin = add(box(0.17, 0.012, 0.02, alu), [0, 0.6, 0], 'Emme manifoldu'); fin.position.set(0, 0.24, -0.22 + i * 0.055); }
+  { const t = wpCanvasTex(256, 96, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#d9dce0'); g.addColorStop(1, '#8e939a'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = '#1b1d21'; c.font = '700 54px Roboto, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('4.0', W / 2, H / 2 + 2); });
+    t.colorSpace = THREE.SRGBColorSpace;
+    const plate = add(new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.034), new THREE.MeshStandardMaterial({ map: t, metalness: 0.85, roughness: 0.25 })), [0, 0.6, 0], 'Emme manifoldu');
+    plate.rotation.x = -Math.PI / 2; plate.position.set(0, 0.2365, 0.12); }
   // recompute homes after positioning
   for (const p of parts) p.userData.home = p.position.clone();
   const lt = new THREE.PointLight('#ffffff', 5, 3.5, 2); lt.position.set(0.4, 0.9, -0.6); G.add(lt);
@@ -4346,7 +4400,7 @@ function tourGo(stop) {
   $('#cluster')?.classList.toggle('show', stop === 'gauges');
   if (!tour.cabinLight) { tour.cabinLight = new THREE.PointLight('#fff4e8', 0, 2.2, 2); scene.add(tour.cabinLight); }
   if (c.inside) { tour.cabinLight.position.copy(tourEye([0, 0.12, 0.25])); tour.cabinLight.intensity = 1.6; } else tour.cabinLight.intensity = 0;
-  document.querySelectorAll('#tourBar [data-stop]').forEach(b => b.classList.toggle('on', b.dataset.stop === stop));
+  { const t = $('#tourTitle'); if (t) t.textContent = (TOUR_STOPS.find(x => x[0] === stop) || [, ''])[1]; }
   wake(2);
 }
 function tourStep(dt) {
@@ -4415,6 +4469,7 @@ const PART_INFO = {
   'Marş motoru': 'Kontak çevrilince motoru ilk döndüren elektrik motoru.',
   'Su pompası': 'Soğutma suyunu motor ve radyatör arasında dolaştırır.',
   'Zincir kapağı': 'Krank milini eksantrik millerine bağlayan zinciri örter.',
+  'Buji kablosu': 'Bobinden gelen yüksek gerilimi bujiye taşır.',
 };
 let tourSel = null;
 function tourPick(ray) {
@@ -4457,14 +4512,17 @@ function tourHots() {
     engine: [['parts', 'Parçalara ayır', () => engNow.clone().add(new THREE.Vector3(0, 0.38, 0))]],
     parts: [['engine', 'Birleştir', () => engNow.clone().add(new THREE.Vector3(0, 0.62, 0))]],
   };
-  return (H[tour.stop] || []).filter(Boolean);
+  return (H[tour.on ? tour.stop : 'ext'] || []).filter(Boolean);
 }
 function tourHotsUpdate() {
   let el = $('#hots');
-  if (!tour.on) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'hots'; document.body.appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) { tour.auto = 0; $('#tourPlay')?.classList.remove('on'); tourGo(b.dataset.to); } }); }
+  // outside the tour the car itself shows the entry points; hidden while other screens are open
+  const free = !tour.on && car && MODE !== 'wallpaper' && MODE !== 'float' && !wp.on && !wp.rec && !wp.still && !view.inside && !document.body.classList.contains('panel-open') && !$('#phGal');
+  if (!tour.on && !free) { if (el) el.style.display = 'none'; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'hots'; document.body.appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) tourOpen(b.dataset.to); }); }
+  el.style.display = '';
   const hs = tour.tw ? [] : tourHots();
-  const key = hs.map(h => h[0] + h[1]).join('|') + tour.stop;
+  const key = hs.map(h => h[0] + h[1]).join('|') + tour.stop + tour.on;
   if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = hs.map(h => `<button data-to="${h[0]}"><i></i><span>${h[1]}</span></button>`).join(''); }
   const r = renderer.domElement.getBoundingClientRect();
   const placed = [];
@@ -4481,43 +4539,91 @@ function tourHotsUpdate() {
     b.style.transform = `translate(${x}px, ${y}px)`;
   });
 }
-// ---- live gauge card (own design): rpm arc, speed, oil and water temperature
+// ---- instrument cluster (own design): five round dials drawn live + a touch screen with tabs
+function tourClusterBuild() {
+  $('#cluster')?.remove();
+  const cl = document.createElement('div'); cl.id = 'cluster';
+  cl.innerHTML = `<canvas class="dials"></canvas>
+    <div class="scr"><nav><button data-t="motor" class="on">Motor</button><button data-t="sasi">Şasi</button><button data-t="yol">Yolculuk</button></nav><div class="pane"></div></div>
+    <div class="ch"><button data-a="engine">Motoru çalıştır</button><button data-a="rev">Gaz ver</button></div>`;
+  document.body.appendChild(cl);
+  tour.tab = 'motor';
+  cl.querySelector('nav').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tour.tab = b.dataset.t; cl.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b)); tour.paneKey = ''; };
+  cl.querySelector('[data-a=engine]').onclick = () => actions.engine();
+  const rv = cl.querySelector('[data-a=rev]');
+  rv.onpointerdown = () => { if (S.engine === 'running') { S.rev = true; wake(2); } }; rv.onpointerup = rv.onpointerleave = () => { S.rev = false; };
+}
+function dial(x, cx, cy, R, o) {
+  // face
+  const g = x.createRadialGradient(cx, cy - R * 0.3, R * 0.1, cx, cy, R);
+  g.addColorStop(0, '#1d2026'); g.addColorStop(1, '#07080a');
+  x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = g; x.fill();
+  x.lineWidth = Math.max(1.5, R * 0.035); x.strokeStyle = '#3a3e45'; x.stroke();
+  const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, span = a1 - a0;
+  // red zone
+  if (o.red != null) { x.beginPath(); x.arc(cx, cy, R * 0.86, a0 + span * o.red, a1); x.lineWidth = R * 0.07; x.strokeStyle = '#c8101e'; x.stroke(); }
+  // ticks and numbers
+  for (let i = 0; i <= o.major; i++) {
+    const a = a0 + span * i / o.major;
+    x.beginPath(); x.moveTo(cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92); x.lineTo(cx + Math.cos(a) * R * 0.78, cy + Math.sin(a) * R * 0.78);
+    x.lineWidth = Math.max(1.4, R * 0.03); x.strokeStyle = '#e8eaee'; x.stroke();
+    if (o.labels && (i % (o.every || 1) === 0)) { x.fillStyle = '#d8dbe0'; x.font = `500 ${Math.round(R * 0.17)}px Roboto, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(o.labels(i), cx + Math.cos(a) * R * 0.6, cy + Math.sin(a) * R * 0.6); }
+    if (i < o.major) for (let k = 1; k < (o.minor || 1); k++) { const b = a + span / o.major * k / o.minor; x.beginPath(); x.moveTo(cx + Math.cos(b) * R * 0.92, cy + Math.sin(b) * R * 0.92); x.lineTo(cx + Math.cos(b) * R * 0.85, cy + Math.sin(b) * R * 0.85); x.lineWidth = 1; x.strokeStyle = '#8b9099'; x.stroke(); }
+  }
+  // title and digital value
+  x.fillStyle = '#8b9099'; x.font = `600 ${Math.round(R * 0.12)}px Roboto, system-ui, sans-serif`; x.textAlign = 'center'; x.fillText(o.title, cx, cy + R * 0.34);
+  if (o.text) { x.fillStyle = '#fff'; x.font = `500 ${Math.round(R * (o.big ? 0.26 : 0.2))}px Roboto, system-ui, sans-serif`; x.fillText(o.text, cx, cy + R * 0.58); }
+  // needle
+  const a = a0 + span * Math.max(0, Math.min(1, o.v));
+  x.save(); x.shadowColor = 'rgba(255,40,50,.7)'; x.shadowBlur = R * 0.12;
+  x.beginPath(); x.moveTo(cx - Math.cos(a) * R * 0.12, cy - Math.sin(a) * R * 0.12); x.lineTo(cx + Math.cos(a) * R * 0.84, cy + Math.sin(a) * R * 0.84);
+  x.lineWidth = Math.max(2, R * 0.04); x.strokeStyle = '#ff2a35'; x.lineCap = 'round'; x.stroke(); x.restore();
+  x.beginPath(); x.arc(cx, cy, R * 0.09, 0, 7); x.fillStyle = '#2a2d33'; x.fill(); x.lineWidth = 1; x.strokeStyle = '#555a62'; x.stroke();
+}
 function tourCluster(dt) {
   const el = $('#cluster'); if (!el) return;
   const run = S.engine === 'running' || S.engine === 'cranking';
   tour.oil += ((run ? 92 + S.rpm / 900 : 40) - tour.oil) * Math.min(1, dt * 0.25);
   tour.water += ((run ? 88 + S.rpm / 1400 : 45) - tour.water) * Math.min(1, dt * 0.3);
-  const rpm = Math.round(S.rpm || 0), k = Math.min(1, rpm / 9000);
-  const arc = el.querySelector('.arc'); if (arc) arc.style.strokeDashoffset = String(283 * (1 - k * 0.75));
-  el.querySelector('[data-v=rpm]').textContent = rpm.toLocaleString('tr-TR');
-  el.querySelector('[data-v=oil]').textContent = Math.round(tour.oil);
-  el.querySelector('[data-v=water]').textContent = Math.round(tour.water);
-  el.querySelector('[data-v=state]').textContent = run ? (S.rev ? 'Gaz' : 'Rölanti') : 'Motor kapalı';
+  const rpm = Math.max(0, S.rpm || 0);
+  // dials
+  const cv = el.querySelector('.dials'), W = cv.clientWidth, H = cv.clientHeight, pr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * pr)) { cv.width = Math.round(W * pr); cv.height = Math.round(H * pr); }
+  const x = cv.getContext('2d'); x.setTransform(pr, 0, 0, pr, 0, 0); x.clearRect(0, 0, W, H);
+  const Rb = Math.min(H * 0.48, W / 5.7), Rm = Rb * 0.7, Rs = Rb * 0.52, cy = H * 0.52, cx = W / 2;
+  dial(x, cx - Rb - Rm * 1.08 - Rs * 0.95, cy + Rb * 0.28, Rs, { title: 'YAKIT', v: 0.72, major: 4, minor: 2, red: null, labels: i => ['0', '', '½', '', '1'][i], text: '' });
+  dial(x, cx - Rb - Rm * 0.72, cy + Rb * 0.08, Rm, { title: 'km/s', v: 0, major: 8, minor: 4, labels: i => String(i * 40), every: 2, text: '0' });
+  dial(x, cx, cy, Rb, { title: 'x1000 d/dk', v: rpm / 10000, major: 10, minor: 5, red: 0.9, labels: i => String(i), text: Math.round(rpm).toLocaleString('tr-TR'), big: true });
+  dial(x, cx + Rb + Rm * 0.72, cy + Rb * 0.08, Rm, { title: 'YAĞ °C', v: (tour.oil - 40) / 110, major: 4, minor: 2, red: 0.82, labels: i => String(40 + i * 30), text: String(Math.round(tour.oil)) });
+  dial(x, cx + Rb + Rm * 1.08 + Rs * 0.95, cy + Rb * 0.28, Rs, { title: 'SU °C', v: (tour.water - 40) / 90, major: 3, minor: 3, red: 0.85, labels: i => String(40 + i * 30), text: '' });
+  // touch screen pane
+  const bar = run ? (1.4 + rpm / 9000 * 3.6) : 0, volt = run ? 14.2 : 12.6;
+  const panes = {
+    motor: [['Devir', Math.round(rpm).toLocaleString('tr-TR') + ' d/dk'], ['Yağ sıcaklığı', Math.round(tour.oil) + ' °C'], ['Su sıcaklığı', Math.round(tour.water) + ' °C'], ['Yağ basıncı', bar.toFixed(1) + ' bar'], ['Akü', volt.toFixed(1) + ' V'], ['Durum', run ? (S.rev ? 'Gaz' : 'Rölanti') : 'Kapalı']],
+    sasi: [['Sol ön lastik', (2.1 + (run ? 0.05 : 0)).toFixed(1) + ' bar'], ['Sağ ön lastik', (2.1 + (run ? 0.05 : 0)).toFixed(1) + ' bar'], ['Sol arka lastik', (2.3 + (run ? 0.05 : 0)).toFixed(1) + ' bar'], ['Sağ arka lastik', (2.3 + (run ? 0.05 : 0)).toFixed(1) + ' bar'], ['Sürüş modu', S.rev ? 'Spor' : 'Normal'], ['Süspansiyon', 'Konfor']],
+    yol: [['Kilometre', '12.480 km'], ['Menzil', '410 km'], ['Ortalama tüketim', '11,8 L/100 km'], ['Dış sıcaklık', '14 °C'], ['Yolculuk süresi', run ? Math.floor(S.t / 60) + ' dk' : '0 dk'], ['Vites', 'P']],
+  };
+  const key = tour.tab + JSON.stringify(panes[tour.tab]);
+  if (tour.paneKey !== key) { tour.paneKey = key; el.querySelector('.pane').innerHTML = panes[tour.tab].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join(''); }
 }
-function tourOpen() {
-  if (!car || tour.on) return;
+const TOUR_BACK = { ext: null, door: 'ext', cabin: 'door', wheel: 'cabin', gauges: 'wheel', bay: 'ext', engine: 'bay', parts: 'engine' };
+function tourOpen(first) {
+  if (!car) return;
+  if (tour.on) { tourGo(first || 'ext'); return; }
   if (wp.on) wpLeave();
   exitInside();
   tour.on = true; tour.keep = { pos: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, auto: controls.autoRotate };
   const bar = document.createElement('div'); bar.id = 'tourBar';
-  bar.innerHTML = `<button id="tourPlay" aria-label="Otomatik tur">${icon('play')}</button>` + TOUR_STOPS.map(([id, n]) => `<button data-stop="${id}"${tourCam(id) ? '' : ' disabled'}>${n}</button>`).join('') + `<button id="tourClose" aria-label="Kapat">${icon('close')}</button>`;
+  bar.innerHTML = `<button id="tourBack" aria-label="Geri">${icon('chevL')}</button><span id="tourTitle"></span><button id="tourClose" aria-label="Kapat">${icon('close')}</button>`;
   document.body.appendChild(bar);
-  const cl = document.createElement('div'); cl.id = 'cluster';
-  cl.innerHTML = `<div class="cg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" class="trk"/><circle cx="50" cy="50" r="45" class="arc"/></svg><div class="cv"><b data-v="rpm">0</b><span>d/dk</span><i data-v="state">Motor kapalı</i></div></div>
-    <div class="cr"><div><span>Yağ</span><b><em data-v="oil">40</em> °C</b></div><div><span>Su</span><b><em data-v="water">45</em> °C</b></div><div><span>Hız</span><b>0 km/s</b></div></div>
-    <div class="ch"><button data-a="engine">Motoru çalıştır</button><button data-a="rev">Gaz ver</button></div>`;
-  document.body.appendChild(cl);
-  cl.querySelector('[data-a=engine]').onclick = () => actions.engine();
-  const rv = cl.querySelector('[data-a=rev]');
-  rv.onpointerdown = () => { if (S.engine === 'running') { S.rev = true; wake(2); } }; rv.onpointerup = rv.onpointerleave = () => { S.rev = false; };
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'tourClose') return tourClose();
-    if (b.id === 'tourPlay') { tour.auto = tour.auto ? 0 : 1; tour.autoT = 0; b.classList.toggle('on', !!tour.auto); if (tour.auto && !tour.tw) tourGo(tour.stop || 'ext'); return; }
-    if (b.dataset.stop) { tour.auto = 0; $('#tourPlay')?.classList.remove('on'); tourGo(b.dataset.stop); }
+    if (b.id === 'tourBack') { const to = TOUR_BACK[tour.stop]; return to ? tourGo(to) : tourClose(); }
   });
+  tourClusterBuild();
   document.body.classList.add('touring');
-  tourGo('ext');
+  tourGo(first || 'ext');
 }
 function tourClose() {
   if (!tour.on) return;
@@ -4526,7 +4632,7 @@ function tourClose() {
   if (tour.eng) { tour.eng.visible = false; tour.eng.position.set(tour.eng.position.x, tour.eng.userData.liftY ?? tour.eng.position.y, tour.eng.userData.liftZ ?? tour.eng.position.z); for (const p of tour.eng.userData.parts) p.position.copy(p.userData.home); tour.eng.rotation.y = 0; }
   for (const d of car?.doors || []) d.target = 0;
   if (tour.cabinLight) tour.cabinLight.intensity = 0;
-  tourSelect(null); $('#hots')?.remove();
+  tourSelect(null);
   $('#tourBar')?.remove(); $('#cluster')?.remove(); document.body.classList.remove('touring');
   const k = tour.keep; if (k) { camera.position.copy(k.pos); controls.target.copy(k.tgt); camera.fov = k.fov; controls.autoRotate = k.auto; }
   controls.enabled = true; tour.noOrbit = false; controls.minDistance = 3.4; camera.near = 0.1; resize(); wake(1);
